@@ -1,0 +1,14 @@
+{
+  "name": "WHAT — All your streaming sites in one place",
+  "short_name": "WHAT",
+  "description": "Browse movie, anime and series sites in one clean list.",
+  "start_url": "/what.sx/",
+  "scope": "/what.sx/",
+  "display": "standalone",
+  "background_color": "#0b0b0d",
+  "theme_color": "#0b0b0d",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

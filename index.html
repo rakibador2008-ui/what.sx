@@ -94,6 +94,7 @@ h2{font-size:20px;margin:26px 0 12px}
 <body class="">
 <div id="splash"><b>WHAT</b></div>
 <noscript><div style="padding:24px;text-align:center;color:#fff;background:#0b0b0d">WHAT needs JavaScript. Please enable it in your browser.</div></noscript>
+<div id="what-install-bar" hidden style="display:none;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#141418;border-bottom:1px solid #2a2a31;color:#fff;font:14px/1.3 system-ui,sans-serif"><span style="display:flex;align-items:center;gap:10px;min-width:0"><img src="icon-192.png" alt="" width="32" height="32" style="border-radius:8px"><span>WHAT অ্যাপ ইনস্টল করুন <small style="opacity:.6">(ফ্রি, ~১ MB)</small></span></span><span style="display:flex;gap:8px"><button id="what-install-btn" style="background:#e50914;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer">Download</button><button id="what-install-x" aria-label="Close" style="background:none;border:0;color:#aaa;font-size:20px;cursor:pointer">×</button></span></div>
 <header><div class="bar">
 <span class="logo" id="lg"></span>
 <input class="search" id="q" placeholder="Search sites" aria-label="Search">
@@ -1121,4 +1122,21 @@ try{if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration().th
 const limited=()=>!/^https?:$/.test(location.protocol)||location.origin==='null'||window.top!==window;
 function hint(){const b=document.querySelector('#modal .profile-modal .pbtns');if(!b||b.parentNode.querySelector('.phint')||!limited())return;
  b.insertAdjacentHTML('afterend','<div class="phint">⚠️ '+T('You are viewing this page inside a preview or file viewer. Phones often block the gallery here. Open the site in Chrome or Brave (or from your hosted link) and the gallery will open.','আপনি পেজটা প্রিভিউ বা ফাইল ভিউয়ারের ভেতরে দেখছেন। এখানে ফোন অনেক সময় গ্যালারি বন্ধ রাখে। সাইটটা Chrome বা Brave-এ (বা আপনার হোস্ট করা লিংকে) খুললে গ্যালারি খুলবে।')+'</div>')}
-const m=document.getElementById('modal');if(m)new MutationObserver(hint).observe(m,{childList:true,subtree:true});hint();})();</script></body></html>
+const m=document.getElementById('modal');if(m)new MutationObserver(hint).observe(m,{childList:true,subtree:true});hint();})();</script><script>(function(){
+var bar=document.getElementById('what-install-bar'),btn=document.getElementById('what-install-btn'),x=document.getElementById('what-install-x'),dp=null;
+if(!bar)return;
+var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+var closed=false;try{closed=sessionStorage.getItem('what-ib')==='1'}catch(e){}
+function show(){if(!standalone&&!closed){bar.hidden=false;bar.style.display='flex'}}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;window.__ip=e;show()});
+window.addEventListener('appinstalled',function(){bar.style.display='none'});
+setTimeout(show,1500);
+btn.addEventListener('click',function(){
+  var p=dp||window.__ip;
+  if(p){p.prompt();p.userChoice.then(function(){dp=null;window.__ip=null;bar.style.display='none'})}
+  else if(/iphone|ipad|ipod/i.test(navigator.userAgent)){alert('iPhone: Safari-তে Share বাটন চেপে "Add to Home Screen" দিন।')}
+  else{alert('Chrome মেনু (⋮) খুলে "Install app" বা "Add to Home screen" চাপুন।')}
+});
+x.addEventListener('click',function(){bar.style.display='none';try{sessionStorage.setItem('what-ib','1')}catch(e){}});
+})();</script>
+</body></html>
