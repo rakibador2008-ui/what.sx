@@ -1204,6 +1204,9 @@ x.addEventListener('click',function(){bar.style.display='none';try{sessionStorag
 #spd .spa .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #spd .spa .chk{display:flex;gap:10px;align-items:center;color:var(--tx);font-size:15px}
 #spd .spa .btn{width:100%;margin-top:16px;padding:12px}
+#spd .spcl{margin-top:16px;padding-top:14px;border-top:1px solid #8883}
+#spd .spcl p{color:var(--mu);font-size:13px;margin:6px 0 10px}
+#spd .spcl input{display:block;width:100%;margin-top:8px;background:var(--bg);border:1px solid #8884;border-radius:10px;padding:11px 12px;color:var(--tx);font-size:15px}
 @media(prefers-reduced-motion:reduce){.spb::after{animation:none}#spd.on{animation:none}}
 </style>
 <script id="what-support">
@@ -1214,7 +1217,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const bn=()=>typeof S!=='undefined'&&S&&S.lang==='bn';
 const T=(e,b)=>bn()?b:e;
 const KEY='what_support_v1',DOC='support';
-const DEF=()=>({on:true,title:'',msg:'',num:'',type:'personal',link:'',amts:[20,50,100,200,500,1000],min:10,goal:0,last:0,month:0,year:0,total:0,recent:[]});
+const DEF=()=>({on:true,title:'',msg:'',num:'',type:'personal',link:'',wa:'',amts:[20,50,100,200,500,1000],min:10,goal:0,last:0,month:0,year:0,total:0,recent:[]});
 const num=v=>{v=Number(v);return isFinite(v)&&v>0?Math.min(Math.round(v*100)/100,1e9):0};
 const bd=s=>{let d=String(s||'').replace(/\D/g,'');if(d.indexOf('880')===0)d=d.slice(2);if(d.length===10&&d[0]==='1')d='0'+d;return d};
 const okNum=d=>/^01[3-9]\d{8}$/.test(d);
@@ -1222,7 +1225,7 @@ const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
 function norm(j){const c=DEF();if(!j||typeof j!=='object')return c;
  c.on=j.on!==false;c.title=String(j.title||'').slice(0,60);c.msg=String(j.msg||'').slice(0,300);
  const n=bd(j.num);c.num=okNum(n)?n:'';c.type=j.type==='merchant'?'merchant':'personal';
- c.link=/^https:\/\//i.test(j.link||'')?String(j.link).slice(0,500):'';
+ c.link=/^https:\/\//i.test(j.link||'')?String(j.link).slice(0,500):'';const w=bd(j.wa);c.wa=okNum(w)?w:'';
  const a=(Array.isArray(j.amts)?j.amts:[]).map(num).filter(Boolean).slice(0,9);if(a.length)c.amts=a;
  c.min=num(j.min)||10;c.goal=num(j.goal);c.last=num(j.last);c.month=num(j.month);c.year=num(j.year);c.total=num(j.total);
  c.recent=(Array.isArray(j.recent)?j.recent:[]).slice(0,30).map(r=>({n:String(r&&r.n||'').slice(0,40),a:num(r&&r.a)})).filter(r=>r.a);
@@ -1257,6 +1260,7 @@ function editor(){const v=x=>esc(x==null?'':x);return `<details class="spa" id="
 <label>${T('bKash number','বিকাশ নাম্বার')}<input id="sa-num" type="tel" inputmode="numeric" placeholder="01XXXXXXXXX" value="${v(C.num)}"></label>
 <label>${T('Account type','অ্যাকাউন্টের ধরন')}<select id="sa-type"><option value="personal" ${C.type==='personal'?'selected':''}>${T('Personal (Send Money)','পার্সোনাল (সেন্ড মানি)')}</option><option value="merchant" ${C.type==='merchant'?'selected':''}>${T('Merchant (Payment)','মার্চেন্ট (পেমেন্ট)')}</option></select></label>
 <label>${T('bKash payment link (optional, https only). Use {amount} and {number} if needed','বিকাশ পেমেন্ট লিংক (ঐচ্ছিক, শুধু https)। দরকারে {amount} ও {number} ব্যবহার করুন')}<input id="sa-link" type="url" inputmode="url" placeholder="https://" value="${v(C.link)}"></label>
+<label>${T('WhatsApp number that receives “I supported” messages (optional; otherwise the WhatsApp link from site settings is used)','“আমি সাপোর্ট করেছি” মেসেজ যে হোয়াটসঅ্যাপ নাম্বারে আসবে (ঐচ্ছিক; না দিলে সাইট সেটিংসের হোয়াটসঅ্যাপ লিংক ব্যবহার হবে)')}<input id="sa-wa" type="tel" inputmode="numeric" placeholder="01XXXXXXXXX" value="${v(C.wa)}"></label>
 <label>${T('Amount buttons (comma separated)','অ্যামাউন্ট বাটন (কমা দিয়ে)')}<input id="sa-amts" value="${v(C.amts.join(', '))}"></label>
 <div class="two"><label>${T('Minimum amount','সর্বনিম্ন পরিমাণ')}<input id="sa-min" type="number" inputmode="decimal" value="${v(C.min)}"></label><label>${T('Goal (0 = hide)','লক্ষ্য (০ = লুকানো)')}<input id="sa-goal" type="number" inputmode="decimal" value="${v(C.goal)}"></label></div>
 <div class="two"><label>${T('Last support (৳)','সর্বশেষ সাপোর্ট (৳)')}<input id="sa-last" type="number" inputmode="decimal" value="${v(C.last)}"></label><label>${T('This month (৳)','এই মাস (৳)')}<input id="sa-month" type="number" inputmode="decimal" value="${v(C.month)}"></label></div>
@@ -1293,8 +1297,26 @@ addEventListener('popstate',()=>{if(ov.classList.contains('on'))close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))back()});
 
 function steps(a){const st=$('#sp-st');if(!st)return;st.hidden=false;
- st.innerHTML=`<b>${T('How to finish in bKash','বিকাশে যেভাবে শেষ করবেন')}</b><ol><li>${T('Open bKash and choose','বিকাশ খুলে বেছে নিন')} <b>${C.type==='merchant'?T('Payment','পেমেন্ট'):T('Send Money','সেন্ড মানি')}</b></li>${C.num?`<li>${T('Number','নাম্বার')} <b>${esc(C.num)}</b><button data-sp="copy" data-v="${esc(C.num)}">${T('Copy','কপি')}</button></li>`:''}<li>${T('Amount','পরিমাণ')} <b>৳${fmt(a)}</b><button data-sp="copy" data-v="${a}">${T('Copy','কপি')}</button></li><li>${T('Enter your PIN to confirm','PIN দিয়ে নিশ্চিত করুন')}</li></ol>`;
+ st.innerHTML=`<b>${T('How to finish in bKash','বিকাশে যেভাবে শেষ করবেন')}</b><ol><li>${T('Open bKash and choose','বিকাশ খুলে বেছে নিন')} <b>${C.type==='merchant'?T('Payment','পেমেন্ট'):T('Send Money','সেন্ড মানি')}</b></li>${C.num?`<li>${T('Number','নাম্বার')} <b>${esc(C.num)}</b><button data-sp="copy" data-v="${esc(C.num)}">${T('Copy','কপি')}</button></li>`:''}<li>${T('Amount','পরিমাণ')} <b>৳${fmt(a)}</b><button data-sp="copy" data-v="${a}">${T('Copy','কপি')}</button></li><li>${T('Enter your PIN to confirm','PIN দিয়ে নিশ্চিত করুন')}</li></ol>`+claimHtml(a);
  st.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function claimHtml(a){let nm='';try{nm=localStorage.getItem('what_support_name')||''}catch(_){}
+ return `<div class="spcl" id="sp-cl"><b>${T('Done paying? Tell us','টাকা পাঠানো হলে আমাদের জানান')}</b><p>${T('Enter your name and the TrxID from the bKash SMS. We will check it and add you to the list.','আপনার নাম ও বিকাশ SMS-এর TrxID লিখুন। আমরা যাচাই করে আপনাকে তালিকায় যোগ করব।')}</p>
+<input id="sc-n" maxlength="40" placeholder="${T('Your name (optional)','আপনার নাম (ঐচ্ছিক)')}" value="${esc(nm)}" autocomplete="name">
+<input id="sc-a" type="number" inputmode="decimal" placeholder="${T('Amount','পরিমাণ')}" value="${a}">
+<input id="sc-t" maxlength="20" placeholder="${T('TrxID (e.g. 8N7A6D5EDF)','TrxID (যেমন 8N7A6D5EDF)')}" autocapitalize="characters" autocomplete="off">
+<button class="spgo" style="margin-top:10px;background:#1a9f4a;box-shadow:none" data-sp="claim">${T('I have supported','আমি সাপোর্ট করেছি')}</button></div>`}
+function claim(btn){const n=($('#sc-n').value||'').trim().slice(0,40),t=($('#sc-t').value||'').trim().toUpperCase().replace(/\s+/g,''),a=num($('#sc-a').value);
+ if(!a){toast(T('Enter the amount you sent','যে টাকা পাঠিয়েছেন তা লিখুন'));$('#sc-a').focus();return}
+ if(!/^[A-Z0-9]{6,20}$/.test(t)){toast(T('Enter the TrxID from your bKash SMS','বিকাশ SMS থেকে TrxID লিখুন'));$('#sc-t').focus();return}
+ try{localStorage.setItem('what_support_name',n)}catch(_){}
+ let em='';try{em=localStorage.getItem('what_user_em')||''}catch(_){}
+ const who=n||'Anonymous',txt='💖 WHAT Support\nName: '+who+'\nAmount: ৳'+fmt(a)+'\nTrxID: '+t+(em?'\nEmail: '+em:'')+'\nAdd to list: '+who+', '+a;
+ let url='';
+ if(C.wa)url='https://wa.me/88'+C.wa+'?text='+encodeURIComponent(txt);
+ else{const w=(typeof S!=='undefined'&&S&&S.social&&S.social.wa)||'';if(w){try{const x=new URL(w);x.searchParams.set('text',txt);url=x.toString()}catch(_){}}}
+ const box=$('#sp-cl');
+ if(url){window.open(url,'_blank','noopener');if(box)box.innerHTML='<b>'+T('Almost done','প্রায় শেষ')+'</b><p>'+T('WhatsApp opened with your message. Press Send there so we receive it. Thank you!','হোয়াটসঅ্যাপ খুলে মেসেজ তৈরি হয়ে গেছে। আমাদের কাছে পৌঁছাতে সেখানে Send চাপুন। ধন্যবাদ!')+'</p>'}
+ else{copy(txt);if(box)box.innerHTML='<b>'+T('Message copied','মেসেজ কপি হয়েছে')+'</b><p>'+T('Send this message to the admin. Thank you!','এই মেসেজটি অ্যাডমিনকে পাঠিয়ে দিন। ধন্যবাদ!')+'</p>'}}
 function openApp(){const ua=navigator.userAgent||'';
  if(/Android/i.test(ua)){location.href='intent://#Intent;package=com.bKash.customerapp;S.browser_fallback_url='+encodeURIComponent('https://play.google.com/store/apps/details?id=com.bKash.customerapp')+';end'}
  else toast(T('Number copied. Open your bKash app to send.','নাম্বার কপি হয়েছে। বিকাশ অ্যাপ খুলে পাঠান।'))}
@@ -1305,9 +1327,10 @@ function go(){if(!ready())return;const a=cur();if(!(a>=C.min)){toast(T('Minimum 
 function parseLine(l){l=String(l).trim();if(!l)return null;const m=l.match(/^(.*?)[\s,;:–\-|]*(\d+(?:\.\d+)?)$/);if(!m)return null;const a=num(m[2]);return a?{n:m[1].trim().slice(0,40),a}:null}
 async function save(btn){const g=id=>$('#'+id);const raw=g('sa-num').value.trim(),n=bd(raw);
  if(raw&&!okNum(n)){toast(T('Enter a valid bKash number (01XXXXXXXXX)','সঠিক বিকাশ নাম্বার দিন (01XXXXXXXXX)'));g('sa-num').focus();return}
+ const waRaw=g('sa-wa').value.trim();if(waRaw&&!okNum(bd(waRaw))){toast(T('Enter a valid WhatsApp number (01XXXXXXXXX)','সঠিক হোয়াটসঅ্যাপ নাম্বার দিন (01XXXXXXXXX)'));g('sa-wa').focus();return}
  const link=g('sa-link').value.trim();if(link&&!/^https:\/\//i.test(link)){toast(T('The link must start with https://','লিংক https:// দিয়ে শুরু হতে হবে'));g('sa-link').focus();return}
  const amts=g('sa-amts').value.split(/[,\s]+/).map(num).filter(Boolean).sort((x,y)=>x-y);
- C=norm({on:g('sa-on').checked,title:g('sa-title').value.trim(),msg:g('sa-msg').value.trim(),num:n,type:g('sa-type').value,link,amts,min:g('sa-min').value,goal:g('sa-goal').value,last:g('sa-last').value,month:g('sa-month').value,year:g('sa-year').value,total:g('sa-total').value,recent:g('sa-recent').value.split('\n').map(parseLine).filter(Boolean)});
+ C=norm({on:g('sa-on').checked,title:g('sa-title').value.trim(),msg:g('sa-msg').value.trim(),num:n,type:g('sa-type').value,link,wa:waRaw,amts,min:g('sa-min').value,goal:g('sa-goal').value,last:g('sa-last').value,month:g('sa-month').value,year:g('sa-year').value,total:g('sa-total').value,recent:g('sa-recent').value.split('\n').map(parseLine).filter(Boolean)});
  store();cu=null;btn.disabled=true;
  try{if(!window.__wc)throw new Error('cloud not ready');await window.__wc.put(DOC,C);toast(T('Published to everyone ✓','সবার জন্য পাবলিশ হয়েছে ✓'))}
  catch(e){alert(T('Saved on this phone, but could not publish to everyone: ','এই ফোনে সেভ হয়েছে, কিন্তু সবার জন্য পাবলিশ হয়নি: ')+(e&&e.message||e)+'\n'+T('Log in as admin again and press Save.','আবার অ্যাডমিন লগইন করে Save চাপুন।'))}
@@ -1320,13 +1343,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-sp]');if(!
  else if(a==='go')go();
  else if(a==='copy')copy(t.dataset.v,true);
  else if(a==='save')save(t);
+ else if(a==='claim')claim(t);
  else if(a==='edit'){const d=$('#sp-adm');if(d){d.open=true;d.scrollIntoView({behavior:'smooth'})}}});
 document.addEventListener('input',e=>{if(e.target.id==='sp-cu'){const v=num(e.target.value);cu=v||0;paint()}});
 
 /* ---------- inject the round button into the hero + a shortcut in the admin panel ---------- */
 let busy=false;
 function inject(){if(busy)return;busy=true;try{
- const show=(C.on&&ready())||(typeof ADM!=='undefined'&&ADM);
+ const show=C.on||(typeof ADM!=='undefined'&&ADM);
  const h=document.querySelector('#lhm .hero2');
  if(h){const b=h.querySelector('.spb');if(show&&!b)h.insertAdjacentHTML('afterbegin',`<button class="spb" data-sp="open" aria-label="${T('Support','সাপোর্ট')}" title="${T('Support','সাপোর্ট')}">${HEART}</button>`);else if(!show&&b)b.remove()}
  const ab=document.querySelector('#lhm .lh .panel .ab');
