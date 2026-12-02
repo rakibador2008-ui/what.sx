@@ -1818,4 +1818,175 @@ P.render=function(a,b){if(document.hidden)return;
  return r0.call(this,a,b)}}
 let k=0;const iv=setInterval(()=>{if(window.THREE){clearInterval(iv);patch(window.THREE)}else if(++k>200)clearInterval(iv)},150);
 })();</script>
+<style id="what-find-css">
+#wf-fab{position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:45;background:var(--ac,#e50914);color:#fff;border-radius:99px;padding:12px 18px;font-weight:800;box-shadow:0 6px 22px rgba(0,0,0,.45)}
+#wf{position:fixed;inset:0;z-index:60;background:var(--bg,#0b0b0d);color:var(--tx,#f4f4f5);overflow-y:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(30px + env(safe-area-inset-bottom,0px))}
+#wf[hidden]{display:none}
+#wf .w{max-width:760px;margin:auto}
+#wf .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+#wf h2{font-size:22px}
+#wf .x{font-size:28px;line-height:1;padding:4px 10px;color:var(--mu,#9a9aa3)}
+#wf .sb{display:flex;gap:8px;margin:8px 0}
+#wf .sb input{flex:1;min-width:0;background:var(--sf,#17171b);border:1px solid #8884;border-radius:12px;padding:13px 14px;font-size:16px}
+#wf .sb button{background:var(--ac,#e50914);color:#fff;border-radius:12px;padding:0 18px;font-weight:800}
+#wf .m{color:var(--mu,#9a9aa3);font-size:13px}
+#wf .sg{display:grid;gap:6px;margin:8px 0}
+#wf .sg button{display:flex;gap:10px;align-items:center;text-align:left;background:var(--sf,#17171b);border-radius:10px;padding:6px 10px}
+#wf .sg img{width:34px;height:48px;object-fit:cover;border-radius:5px;background:#333}
+#wf .chips{display:flex;gap:6px;overflow-x:auto;margin:10px 0;scrollbar-width:none}
+#wf .chips button{white-space:nowrap;padding:6px 13px;border-radius:99px;background:var(--sf,#17171b);color:var(--mu,#9a9aa3);font-weight:600}
+#wf .chips button.on{background:var(--ac,#e50914);color:#fff}
+#wf .r{display:flex;gap:10px;align-items:center;background:var(--sf,#17171b);border-radius:12px;padding:10px;margin:8px 0}
+#wf .lg{width:42px;height:42px;border-radius:9px;background:#333 center/cover;flex:none;display:grid;place-items:center}
+#wf .in{flex:1;min-width:0}
+#wf .in b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wf .go{background:var(--ac,#e50914);color:#fff;border-radius:8px;padding:9px 13px;font-weight:800;text-decoration:none;white-space:nowrap;font-size:14px}
+#wf .sm{font-size:12px;color:var(--mu,#9a9aa3);padding:6px;text-decoration:underline;background:none}
+#wf .ban{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#2a0d10,var(--sf,#17171b));border-radius:14px;padding:12px;margin:10px 0}
+#wf .ban img{width:74px;height:106px;object-fit:cover;border-radius:8px;background:#333;flex:none}
+#wf .ban h3{font-size:19px;line-height:1.2}
+#wf .fc{background:var(--sf,#17171b);border-radius:14px;padding:10px;margin:10px 0}
+#wf .fh{display:flex;gap:9px;align-items:center;margin-bottom:8px}
+#wf .hit{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;background:#8881;border-radius:10px;padding:6px;margin-top:6px}
+#wf .hit img{width:46px;height:64px;object-fit:cover;border-radius:6px;background:#333;flex:none}
+#wf .hit .ph{width:46px;height:64px;border-radius:6px;background:#333;display:grid;place-items:center;flex:none;font-size:20px}
+#wf .hit span{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#wf .st{color:var(--mu,#9a9aa3);font-size:13px;margin:8px 0}
+#wf button[data-c="more"],#wf button[data-c="oth"],#wf button[data-c="oall"],#wf button[data-c="list"]{display:block;width:100%;margin:12px 0;padding:13px 14px;background:#facc15;color:#1a1a1a;font-size:15px;font-weight:800;text-decoration:none;border:0;border-radius:12px;box-shadow:0 2px 10px #facc1533;cursor:pointer}
+#wf button[data-c="more"]:active,#wf button[data-c="oth"]:active,#wf button[data-c="oall"]:active,#wf button[data-c="list"]:active{background:#eab308}
+</style>
+<script id="what-find">
+(()=>{'use strict';
+const SECS=[['mv','Movies'],['an','Anime'],['cm','Comics'],['hda','Hindi Dub Anime'],['hdm','Hindi Dub Movie']];
+const TK='what_find_tpl';
+/* Default search-URL patterns per site (edit any site with the ✎ button). {o}=site address, {q}=search text */
+const WP='{o}/?s={q}',KW='{o}/search?keyword={q}',QQ='{o}/search?q={q}';
+const DEF={'animedekho.tv':WP,'animesalt.cx':WP,'movielinkbd.tv':QQ,'cinefreak.net':'{o}/fast-search/?q={q}','cinejoy.pk':WP,
+ 'hianime.dk':KW,'reanime.cz':KW,'anishows.org':KW};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okU=u=>/^https?:\/\//i.test(u)?u:'';
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(_){return''}};
+const origin=u=>{try{return new URL(u).origin}catch(_){return''}};
+const getT=()=>{try{return JSON.parse(localStorage.getItem(TK)||'{}')||{}}catch(_){return{}}};
+const setT=o=>{try{localStorage.setItem(TK,JSON.stringify(o))}catch(_){}};
+const tpl=u=>getT()[host(u)]||DEF[host(u)]||QQ;
+const build=(u,q)=>tpl(u).replace('{o}',origin(u)).replace(/\{q\}/g,encodeURIComponent(q));
+const PATS=[WP,QQ,KW,'{o}/search/{q}','{o}/search?query={q}'];
+const fill=(t,u,q)=>t.replace('{o}',origin(u)).replace(/\{q\}/g,encodeURIComponent(q));
+const cands=(u,q)=>{const f=tpl(u);return [f].concat(PATS.filter(p=>p!==f)).slice(0,4).map(t=>fill(t,u,q))};
+const learn=(u,q,v)=>{try{const h=host(u),o=getT(),k=encodeURIComponent(q);if(!v||o[h]||!v.includes(k)||!v.startsWith(origin(u)))return;o[h]=v.replace(origin(u),'{o}').replace(k,'{q}');setT(o)}catch(_){}};
+const dir=()=>{let d=null;try{d=window.__wcDir&&window.__wcDir()}catch(_){}
+ if(!d||!d.s){try{d=JSON.parse($('#what-dir-embed').textContent).dir}catch(_){d=null}}
+ return d&&d.s?d:{s:{}}};
+const sites=()=>{const d=dir();return SECS.flatMap(([k,n])=>(d.s[k]||[]).filter(r=>r&&okU(r.u)).map(r=>({sec:k,sn:n,n:r.n||host(r.u),u:r.u,i:r.i||''})))};
+let cat='all',q='',sugT=0,sugN=0,run=0,found=[],done=0,total=0,showAll=false,listMode=false,others=[],showOth=false,showOthAll=false;
+const AK='what_find_api',API_DEFAULT='https://what-checker.rakibador2008.workers.dev';
+const api=()=>{try{return (localStorage.getItem(AK)||API_DEFAULT).trim()}catch(_){return API_DEFAULT}};
+
+const fab=document.createElement('button');fab.id='wf-fab';fab.textContent='🔎 Find movie';document.body.appendChild(fab);
+const ov=document.createElement('div');ov.id='wf';ov.hidden=true;
+ov.innerHTML='<div class="w"><div class="top"><h2>Find a movie or series</h2><button class="x" data-c="close" aria-label="Close">×</button></div><div class="m">Type a title. We show where it is available.</div><div class="sb"><input id="wf-q" placeholder="e.g. One Piece, Street Fighter" autocomplete="off" enterkeyhint="search"><button data-c="go">Search</button></div><div class="sg" id="wf-sg"></div><div id="wf-ban"></div><div id="wf-out"></div>'+(API_DEFAULT?'':'<p class="m" style="margin-top:18px"><button class="sm" data-c="api">⚙ Availability checker link</button></p>')+'</div>';
+document.body.appendChild(ov);
+
+/* ---- list of all sites with plain search links (fallback) ---- */
+function paintList(){
+ const out=$('#wf-res'),all=sites();
+ const secs=SECS.filter(([k])=>all.some(s=>s.sec===k));
+ const list=cat==='all'?all:all.filter(s=>s.sec===cat);
+ const chips='<div class="chips"><button class="'+(cat==='all'?'on':'')+'" data-cat="all">All '+all.length+'</button>'+secs.map(([k,n])=>'<button class="'+(cat===k?'on':'')+'" data-cat="'+k+'">'+esc(n)+'</button>').join('')+'</div>';
+ const rows=list.map(s=>{const u=build(s.u,q),h=host(s.u);
+  return '<div class="r"><div class="lg" style="'+(s.i?"background-image:url('"+esc(s.i)+"')":'')+'">'+(s.i?'':'🔗')+'</div><div class="in"><b>'+esc(s.n)+'</b><span class="m">'+esc(h)+' · '+esc(s.sn)+'</span><br><button class="sm" data-g="'+esc(h)+'">Google it</button><button class="sm" data-ed="'+esc(h)+'">✎ link</button></div><a class="go" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">Open ↗</a></div>'}).join('');
+ out.innerHTML=chips+(rows||'<p class="m">No sites added yet.</p>')}
+
+/* ---- availability results ---- */
+const WHY={blocked:'Protected site, open its own search',js:'Needs the site’s own search',down:'Could not reach the site','?':'Not checked'};
+const nz=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const rowO=s=>'<div class="r"><div class="lg" style="'+(s.i?"background-image:url('"+esc(s.i)+"')":'')+'">'+(s.i?'':'🔗')+'</div><div class="in"><b>'+esc(s.n)+'</b><span class="m">'+esc(WHY[s.why]||WHY['?'])+'</span></div><a class="go" href="'+esc(build(s.u,q))+'" target="_blank" rel="noopener noreferrer">Search ↗</a></div>';
+function paintFound(){
+ const out=$('#wf-res');
+ if(listMode){paintList();return}
+ const shown=showAll?found:found.slice(0,4);
+ let h=shown.map(s=>'<div class="fc"><div class="fh"><div class="lg" style="'+(s.i?"background-image:url('"+esc(s.i)+"')":'')+'">'+(s.i?'':'🔗')+'</div><div><b>'+esc(s.n)+'</b><br><span class="m">'+esc(host(s.u))+'</span></div></div>'+s.hits.map(x=>'<a class="hit" href="'+esc(x.h)+'" target="_blank" rel="noopener noreferrer">'+(x.i?'<img src="'+esc(x.i)+'" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.outerHTML=\'<div class=ph>🎬</div>\'">':'<div class="ph">🎬</div>')+'<span>'+esc(x.t)+'</span><b class="go">Watch ↗</b></a>').join('')+'</div>').join('');
+ if(found.length>4&&!showAll)h+='<button class="sm" data-c="more">Show '+(found.length-4)+' more sites</button>';
+ const fin=done>=total;
+ const oth=others.filter(s=>s.why!=='nomatch'),nom=others.length-oth.length;
+ const st=fin?(found.length?'Confirmed on '+found.length+' of '+total+' sites':'No site confirmed it yet.'):'Checking sites… '+done+'/'+total+(found.length?' · found on '+found.length:'');
+ let oh='';
+ if(fin&&oth.length){
+  if(found.length<3||showOth){const lim=showOthAll?oth.length:5;
+   oh='<div class="st">These sites could not be checked automatically. Open their own search:</div>'+oth.slice(0,lim).map(rowO).join('')+(oth.length>lim?'<button class="sm" data-c="oall">Show all '+oth.length+'</button>':'')}
+  else oh='<button class="sm" data-c="oth">Other sites to try ('+oth.length+')</button>'}
+ out.innerHTML='<div class="st">'+st+'</div>'+h+oh+(fin&&nom?'<div class="st">'+nom+' sites were checked and do not seem to have it.</div>':'')+(fin?'<button class="sm" data-c="list">Show all sites with search links</button>':'')}
+
+async function check(id){
+ const all=sites(),chunks=[];total=all.length;done=0;found=[];others=[];showOth=false;showOthAll=false;
+ for(let i=0;i<all.length;i+=4)chunks.push(all.slice(i,i+4));
+ let idx=0;
+ const worker=async()=>{while(idx<chunks.length){const c=chunks[idx++];
+  try{const r=await fetch(api(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q,sites:c.map(s=>({n:s.n,u:s.u,s:cands(s.u,q)}))})});
+   const j=await r.json();if(id!==run)return;
+   const got=j.results||[];
+   c.forEach(s=>{const x=got.find(g=>g.u===s.u);
+    if(x&&x.hits&&x.hits.length){learn(s.u,q,x.v);found.push(Object.assign({},s,{hits:x.hits.slice(0,3)}))}
+    else others.push(Object.assign({},s,{why:x?(x.why||(x.blocked?'blocked':'?')):'down'}))})}
+  catch(_){if(id===run)c.forEach(s=>others.push(Object.assign({},s,{why:'down'})))}
+  done+=c.length;if(id!==run)return;paintFound()}};
+ paintFound();
+ await Promise.all([worker(),worker(),worker()]);
+ if(id===run){done=total;const nq=nz(q),sc=s=>(s.hits.some(x=>nz(x.t)===nq)?2:0)+(s.hits.some(x=>x.i)?1:0);found.sort((a,b)=>sc(b)-sc(a));paintFound()}}
+
+/* ---- title banner (poster, year) from IMDb suggestions ---- */
+async function banner(v,id){
+ const b=$('#wf-ban');
+ b.innerHTML='<div class="ban"><div><h3>'+esc(v)+'</h3></div></div>';
+ try{const c=v[0].toLowerCase().replace(/[^a-z0-9]/,'x');
+  const r=await fetch('https://v3.sg.media-imdb.com/suggestion/'+c+'/'+encodeURIComponent(v)+'.json');
+  const j=await r.json();if(id!==run)return;
+  const x=(j.d||[]).find(x=>x.l&&x.i&&x.i.imageUrl)||(j.d||[])[0];if(!x)return;
+  b.innerHTML='<div class="ban">'+(x.i&&x.i.imageUrl?'<img src="'+esc(x.i.imageUrl)+'" alt="" onerror="this.remove()">':'')+'<div><h3>'+esc(x.l)+'</h3><div class="m">'+esc([x.y,x.q||x.qid].filter(Boolean).join(' · '))+'</div>'+(x.s?'<div class="m">'+esc(x.s)+'</div>':'')+'</div></div>'}catch(_){}}
+
+function go(v){q=(v||$('#wf-q').value).trim();$('#wf-sg').innerHTML='';
+ if(!q)return;
+ const id=++run;showAll=false;listMode=false;found=[];others=[];showOth=false;showOthAll=false;done=0;total=0;
+ banner(q,id);
+ const out=$('#wf-out');out.innerHTML='<div id="wf-res"></div>';
+ if(api())check(id);
+ else{listMode=true;$('#wf-res').innerHTML='<p class="st">Auto-check is off, so every site is listed. Tap “⚙ Availability checker link” below to turn it on.</p><div id="wf-l"></div>';paintList2()}}
+function paintList2(){const r=$('#wf-res');const keep=r.firstChild?r.firstChild.outerHTML:'';paintList();r.insertAdjacentHTML('afterbegin',keep)}
+
+async function suggest(v){
+ const box=$('#wf-sg'),id=++sugN;v=v.trim();
+ if(v.length<2){box.innerHTML='';return}
+ try{const c=v[0].toLowerCase().replace(/[^a-z0-9]/,'x');
+  const r=await fetch('https://v3.sg.media-imdb.com/suggestion/'+c+'/'+encodeURIComponent(v)+'.json');
+  const j=await r.json();if(id!==sugN)return;
+  box.innerHTML=(j.d||[]).filter(x=>x.l&&x.qid!=='podcastEpisode').slice(0,5).map(x=>'<button data-t="'+esc(x.l)+'">'+(x.i&&x.i.imageUrl?'<img src="'+esc(x.i.imageUrl)+'" alt="" onerror="this.remove()">':'<img alt="">')+'<span><b>'+esc(x.l)+'</b><br><span class="m">'+esc([x.y,x.q||x.qid].filter(Boolean).join(' · '))+'</span></span></button>').join('');
+ }catch(_){if(id===sugN)box.innerHTML=''}}
+
+function open_(){if($('#lc')){alert('Please log in first.');return}ov.hidden=false;document.documentElement.style.overflow='hidden';setTimeout(()=>$('#wf-q').focus(),50)}
+function close_(){ov.hidden=true;document.documentElement.style.overflow='';if(location.hash==='#find')history.replaceState(null,'',location.pathname+location.search)}
+
+fab.addEventListener('click',open_);
+ov.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.c==='close')close_();
+ else if(d.c==='go')go();
+ else if(d.t){$('#wf-q').value=d.t;go(d.t)}
+ else if(d.cat){cat=d.cat;paintList()}
+ else if(d.c==='more'){showAll=true;paintFound()}
+ else if(d.c==='oth'){showOth=true;paintFound()}
+ else if(d.c==='oall'){showOth=true;showOthAll=true;paintFound()}
+ else if(d.c==='list'){listMode=true;paintList2()}
+ else if(d.c==='api'){const v=prompt('Paste your availability checker (Cloudflare Worker) link.\nLeave empty to turn auto-check off.',api());if(v===null)return;try{if(v.trim())localStorage.setItem(AK,v.trim());else localStorage.removeItem(AK)}catch(_){}if(q)go(q)}
+ else if(d.g){window.open('https://www.google.com/search?q='+encodeURIComponent('site:'+d.g+' '+q),'_blank','noopener')}
+ else if(d.ed){const cur=getT()[d.ed]||DEF[d.ed]||QQ,v=prompt('Search link for '+d.ed+'\nUse {o} for the site address and {q} for the title.\nLeave empty to reset.',cur);
+  if(v===null)return;const o=getT();if(v.trim())o[d.ed]=v.trim();else delete o[d.ed];setT(o);paintList()}});
+$('#wf-q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
+$('#wf-q').addEventListener('input',e=>{clearTimeout(sugT);const v=e.target.value;sugT=setTimeout(()=>suggest(v),250)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close_()});
+addEventListener('hashchange',()=>{if(location.hash==='#find')open_()});
+if(location.hash==='#find')setTimeout(open_,1800);
+setInterval(()=>{fab.style.display=($('#lc')&&ov.hidden)?'none':''},1000);
+})();
+</script>
 </body></html>
