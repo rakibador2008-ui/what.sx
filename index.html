@@ -1989,4 +1989,206 @@ if(location.hash==='#find')setTimeout(open_,1800);
 setInterval(()=>{fab.style.display=($('#lc')&&ov.hidden)?'none':''},1000);
 })();
 </script>
+<script id="what-home">
+/* ===== WHAT Home page (additive): default landing tab with latest content from your sites ===== */
+(()=>{'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okU=u=>/^https?:\/\//i.test(u)?u:'';
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(_){return''}};
+const SECS=[['mv','Movies','মুভি'],['an','Anime','অ্যানিমে'],['cm','Comics','কমিক্স'],['hda','Hindi Dub Anime','হিন্দি ডাব অ্যানিমে'],['hdm','Hindi Dub Movie','হিন্দি ডাব মুভি']];
+const isBn=()=>document.documentElement.lang==='bn';
+const L=(e,b)=>isBn()?b:e;
+const CK='what_home_v1',STALE=4*60e3;
+const AK='what_find_api',AD='https://what-checker.rakibador2008.workers.dev';
+const api=()=>{try{return(localStorage.getItem(AK)||AD).trim()}catch(_){return AD}};
+let cache={};try{cache=JSON.parse(localStorage.getItem(CK)||'{}')||{}}catch(_){cache={}}
+const save=()=>{try{localStorage.setItem(CK,JSON.stringify(cache))}catch(_){}};
+const css=document.createElement('style');
+css.textContent=`
+#whm{max-width:1300px;margin:auto;padding:14px 16px 70px}
+#whm[hidden]{display:none}
+#whm .hh{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+#whm .hh h2{font-size:24px;line-height:1.1;flex:1}
+#whm .hu{color:var(--mu);font-size:12px}
+#whm .hr{background:var(--sf);border:1px solid #8884;border-radius:99px;padding:6px 13px;font-weight:700;font-size:13px;white-space:nowrap}
+#whm .hr.b i{display:inline-block;animation:hspin 1s linear infinite}
+#whm .hr i{font-style:normal}
+@keyframes hspin{to{transform:rotate(360deg)}}
+#whm .hb{position:relative;display:block;border-radius:16px;overflow:hidden;min-height:200px;background:var(--sf);color:#fff;text-decoration:none;isolation:isolate}
+#whm .hbg{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(26px) brightness(.5) saturate(1.3);z-index:-1}
+#whm .hin{display:flex;gap:16px;align-items:flex-end;padding:18px;min-height:200px;animation:hfade .5s ease}
+@keyframes hfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#whm .hpo{width:114px;aspect-ratio:2/3;object-fit:cover;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.55);flex:none;background:#222}
+#whm .htx{display:grid;gap:9px;min-width:0}
+#whm .hsn{justify-self:start;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:rgba(0,0,0,.45);padding:3px 9px;border-radius:99px}
+#whm .htx h3{font-size:clamp(19px,4.6vw,34px);line-height:1.12;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#whm .hgo{justify-self:start;background:var(--ac);padding:7px 17px;border-radius:99px;font-weight:800;font-size:13px}
+#whm .hd{display:flex;gap:6px;justify-content:center;margin-top:9px}
+#whm .hd button{width:7px;height:7px;border-radius:99px;background:#8886;padding:0;transition:width .25s}
+#whm .hd button.on{width:20px;background:var(--ac)}
+#whm .hc{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px 0 2px}
+#whm .hc::-webkit-scrollbar{display:none}
+#whm .hc button{padding:7px 14px;border-radius:99px;color:var(--mu);background:var(--sf);font-weight:700;font-size:13px;white-space:nowrap}
+#whm .hc button.on{background:var(--ac);color:#fff}
+#whm .hs{margin:20px 0 4px}
+#whm .hsh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#whm .hlg{width:30px;height:30px;border-radius:8px;background:var(--sf) center/cover no-repeat;display:grid;place-items:center;font-weight:900;font-size:14px;flex:none}
+#whm .hsh b{font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#whm .hsh b small{color:var(--mu);font-weight:600;font-size:11.5px;margin-left:8px}
+#whm .hsh a{color:var(--mu);font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
+#whm .hsh a:hover{color:var(--tx)}
+#whm .hrow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#whm .hrow::-webkit-scrollbar{display:none}
+#whm .hk{flex:0 0 118px;scroll-snap-align:start;text-decoration:none;color:var(--tx);min-width:0}
+#whm .hp{aspect-ratio:2/3;border-radius:10px;background:var(--sf);overflow:hidden}
+#whm .hp img{width:100%;height:100%;object-fit:cover;display:block}
+#whm .ph{width:100%;height:100%;display:grid;place-items:center;font-size:28px;background:linear-gradient(160deg,var(--sf),#2a0d10)}
+#whm .ht{font-size:12.5px;line-height:1.3;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#whm .sk{background:linear-gradient(90deg,var(--sf) 25%,#8883 50%,var(--sf) 75%);background-size:200% 100%;animation:hsk 1.2s infinite}
+#whm .ht.sk{height:12px;border-radius:6px;width:80%}
+@keyframes hsk{to{background-position:-200% 0}}
+#whm .hfail{flex:1;display:block;padding:18px;border:1px dashed #8886;border-radius:12px;color:var(--mu);text-decoration:none;font-size:13px}
+#whm .he{padding:40px 10px;text-align:center;color:var(--mu)}
+@media(min-width:700px){#whm .hk{flex-basis:152px}#whm .hpo{width:150px}#whm .hb,#whm .hin{min-height:270px}}
+@media(max-width:700px){#bn button{font-size:10px!important;padding:6px 1px!important}}
+@media(prefers-reduced-motion:reduce){#whm *{animation:none!important}}
+`;
+document.head.appendChild(css);
+
+const lhm=$('#lhm'),main=$('#main');
+const whm=document.createElement('div');whm.id='whm';whm.hidden=true;(lhm||main).after(whm);
+
+/* ---- sites from your directory ---- */
+const dir=()=>{let d=null;try{d=window.__wcDir&&window.__wcDir()}catch(_){}
+ if(!d||!d.s){try{d=JSON.parse($('#what-dir-embed').textContent).dir}catch(_){d=null}}
+ return d&&d.s?d:{s:{}}};
+const sitesList=()=>{const d=dir();return SECS.flatMap(([k,en,bnm])=>(d.s[k]||[]).filter(r=>r&&okU(r.u)).map(r=>({k,sn:isBn()?bnm:en,n:r.n||host(r.u),u:r.u,i:r.i||'',key:host(r.u)})))};
+
+/* ---- page parser: finds poster + title + link cards on a site's home page ---- */
+function parse(html,base){
+ const doc=new DOMParser().parseFromString(html,'text/html'),out=[],seen=new Set(),bh=host(base);
+ const pick=im=>{let s=im.getAttribute('data-src')||im.getAttribute('data-lazy-src')||im.getAttribute('data-original')||im.getAttribute('data-lazy')||'';
+  if(!s){const ss=im.getAttribute('data-srcset')||im.getAttribute('srcset')||'';if(ss)s=ss.split(',')[0].trim().split(/\s+/)[0]}
+  if(!s)s=im.getAttribute('src')||'';
+  if(!s||/^data:/i.test(s))return'';
+  try{s=new URL(s,base).href}catch(_){return''}
+  if(/logo|icon|avatar|sprite|favicon|\.svg(\?|$)|\.gif(\?|$)|loading|placeholder/i.test(s))return'';
+  return s.replace(/^http:\/\//i,'https://')};
+ const clean=t=>String(t||'').replace(/\s+/g,' ').replace(/\s*poster$/i,'').trim();
+ doc.querySelectorAll('img').forEach(im=>{
+  if(out.length>=24)return;
+  if(im.closest('header,footer,nav'))return;
+  const i=pick(im);if(!i)return;
+  const box=im.closest('article,li,.item,.post,.card,.movie,.film,.poster')||im.parentElement&&im.parentElement.parentElement||im.parentElement;
+  const a=im.closest('a[href]')||(box&&box.querySelector('a[href]'));if(!a)return;
+  let h;try{h=new URL(a.getAttribute('href'),base);}catch(_){return}
+  if(!/^https?:$/.test(h.protocol)||host(h.href)!==bh)return;
+  if(h.pathname.length<2||/^\/(home|index\.html?)?\/?$/i.test(h.pathname))return;
+  const hd=box&&box.querySelector('h1,h2,h3,h4,h5,.title,.name,.entry-title');
+  const t=clean(im.getAttribute('alt')||a.getAttribute('title')||(hd&&hd.textContent)||a.textContent);
+  if(t.length<2||t.length>120)return;
+  const k=h.origin+h.pathname;if(seen.has(k))return;seen.add(k);
+  out.push({t,h:h.href,i});
+ });
+ return out}
+async function ft(url,opt,ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);try{return await fetch(url,Object.assign({signal:ac.signal},opt||{}))}finally{clearTimeout(tm)}}
+const txt=async(url,ms)=>{const r=await ft(url,{},ms);if(!r.ok)throw new Error('http');return r.text()};
+const dly=ms=>new Promise(r=>setTimeout(r,ms));
+const SRC=[
+ s=>txt(s.u,8000).then(h=>parse(h,s.u)),
+ s=>ft(api(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:'',sites:[{n:s.n,u:s.u,s:[s.u]}]})},15000).then(r=>r.json()).then(j=>{const g=j.results||[],x=g.find(z=>z.u===s.u)||g[0];return((x&&x.hits)||[]).filter(z=>z&&z.t&&/^https?:/i.test(z.h||'')).map(z=>({t:String(z.t),h:z.h,i:/^https?:/i.test(z.i||'')?z.i.replace(/^http:/i,'https:'):''}))}),
+ s=>dly(5000).then(()=>txt('https://corsproxy.io/?url='+encodeURIComponent(s.u),12000)).then(h=>parse(h,s.u)),
+ s=>dly(9000).then(()=>txt('https://api.allorigins.win/raw?url='+encodeURIComponent(s.u),12000)).then(h=>parse(h,s.u))
+];
+async function load(s){
+ const need=r=>{if(!r||r.length<2)throw new Error('few');return r};
+ try{return await Promise.any(SRC.map(f=>f(s).then(need)))}catch(_){return[]}}
+
+/* ---- state + painting ---- */
+let S=[],st={},cur='',hcat='all',hi=0,busy=false;
+const list=()=>S.filter(s=>hcat==='all'||s.k===hcat);
+const sig=()=>JSON.stringify([sitesList().map(s=>s.u),hcat,isBn()]);
+const cardsHtml=x=>x.items.map(z=>`<a class="hk" href="${esc(z.h)}" target="_blank" rel="noopener noreferrer"><div class="hp">${z.i?`<img src="${esc(z.i)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<div class="ph">🎬</div>'}</div><div class="ht">${esc(z.t)}</div></a>`).join('');
+function paintRow(s){
+ const el=whm.querySelector('[data-rk="'+CSS.escape(s.key)+'"]');if(!el)return;
+ const x=st[s.key];let h;
+ if(x&&x.items.length)h=cardsHtml(x);
+ else if(!x||x.s==='load')h=Array.from({length:8},()=>'<div class="hk"><div class="hp sk"></div><div class="ht sk"></div></div>').join('');
+ else h=`<a class="hfail" href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${L('Could not load the latest titles. Tap to open the site.','নতুন কনটেন্ট লোড হয়নি। সাইট খুলতে ট্যাপ করুন।')}</a><button class="hr" data-ha="retry" data-k="${esc(s.key)}" style="margin-top:8px"><i>↻</i> ${L('Retry','আবার চেষ্টা')}</button>`;
+ if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}}
+function stamp(){const e=$('#hu');if(!e)return;const t=Math.max(0,...S.map(s=>(cache[s.key]||{}).ts||0));
+ e.textContent=t?L('Updated ','আপডেট ')+new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''}
+function heroItems(){const out=[];list().forEach(s=>{const x=st[s.key],it=x&&x.items.find(z=>z.i);if(it&&!out.some(o=>o.h===it.h))out.push({t:it.t,h:it.h,i:it.i,sn:s.n})});return out.slice(0,6)}
+const bgU=u=>u.replace(/[()'"\s]/g,c=>encodeURIComponent(c));
+function hero(){
+ const el=$('#hhero');if(!el)return;const H=heroItems();
+ if(!H.length){el.innerHTML='';el.dataset.k='';return}
+ hi%=H.length;const x=H[hi],k=x.h+'|'+hi+'|'+H.length;if(el.dataset.k===k)return;el.dataset.k=k;
+ el.innerHTML=`<a class="hb" href="${esc(x.h)}" target="_blank" rel="noopener noreferrer"><div class="hbg" style="background-image:url('${esc(bgU(x.i))}')"></div><div class="hin"><img class="hpo" src="${esc(x.i)}" alt="" referrerpolicy="no-referrer"><div class="htx"><span class="hsn">${esc(x.sn)}</span><h3>${esc(x.t)}</h3><span class="hgo">▶ ${L('Watch','দেখুন')}</span></div></div></a><div class="hd">${H.map((_,n)=>`<button data-ha="dot" data-n="${n}" aria-label="${n+1}" class="${n===hi?'on':''}"></button>`).join('')}</div>`}
+function build(){
+ cur=sig();S=sitesList();
+ S.forEach(s=>{if(!st[s.key]){const c=cache[s.key];st[s.key]={s:c?'ok':'load',items:c?c.items:[]}}});
+ const cats=SECS.filter(([k])=>S.some(s=>s.k===k)),ls=list(),seenK=new Set();
+ const rows=ls.filter(s=>!seenK.has(s.key)&&seenK.add(s.key)).map(s=>`<section class="hs"><div class="hsh"><span class="hlg" style="${s.i?`background-image:url('${esc(bgU(s.i))}')`:''}">${s.i?'':esc((s.n||'?')[0])}</span><b>${esc(s.n)}<small>${esc(s.sn)}</small></b><a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${L('Open','খুলুন')} ↗</a></div><div class="hrow" data-rk="${esc(s.key)}"></div></section>`).join('');
+ whm.innerHTML=`<div class="hh"><h2>${L('Home','হোম')}</h2><span class="hu" id="hu"></span><button class="hr${busy?' b':''}" data-ha="refresh"><i>↻</i> ${L('Refresh','রিফ্রেশ')}</button></div><div id="hhero"></div>${cats.length>1?`<div class="hc"><button data-ha="cat" data-c="all" class="${hcat==='all'?'on':''}">${L('All','সব')}</button>${cats.map(([k,en,bnm])=>`<button data-ha="cat" data-c="${k}" class="${hcat===k?'on':''}">${isBn()?bnm:en}</button>`).join('')}</div>`:''}${rows||`<div class="he">${L('No sites added yet. Add links in the other tabs and they will show up here.','এখনো কোনো সাইট যোগ করা হয়নি। অন্য ট্যাবে লিঙ্ক যোগ করলে এখানে দেখা যাবে।')}</div>`}`;
+ ls.forEach(paintRow);hero();stamp()}
+async function loadOne(s){
+ const items=await load(s);
+ if(items.length){cache[s.key]={ts:Date.now(),items:items.slice(0,24)};st[s.key]={s:'ok',items:cache[s.key].items};save()}
+ else st[s.key]={s:'fail',items:(cache[s.key]||{}).items||[]};
+ paintRow(s);hero();stamp();return items.length>0}
+async function refresh(force){
+ if(busy)return;
+ const seenK=new Set(),todo=S.filter(s=>!seenK.has(s.key)&&seenK.add(s.key)&&(force||!cache[s.key]||Date.now()-cache[s.key].ts>STALE));
+ if(!todo.length)return;
+ busy=true;const rb=$('.hr');if(rb)rb.classList.add('b');
+ todo.forEach(s=>{const x=st[s.key]||(st[s.key]={s:'load',items:[]});x.s='load';paintRow(s)});
+ const pool=async(list,n)=>{let idx=0;const w=async()=>{while(idx<list.length){const s=list[idx++];try{await loadOne(s)}catch(_){}}};await Promise.all(Array.from({length:Math.min(n,list.length)},w))};
+ await pool(todo,4);
+ const failed=todo.filter(s=>st[s.key]&&st[s.key].s==='fail');
+ if(failed.length){failed.forEach(s=>{st[s.key].s='load';paintRow(s)});await pool(failed,2)}
+ busy=false;const rb2=$('.hr');if(rb2)rb2.classList.remove('b')}
+
+/* ---- Home nav buttons (top bar + mobile bottom bar) ---- */
+let homeOn=true,nz=false;
+function markNav(show){
+ if(nz)return;nz=true;
+ try{
+  const nav=$('#nav'),bn=$('#bn');
+  if(nav&&!nav.querySelector('[data-hm]')){const b=document.createElement('button');b.dataset.hm='1';b.textContent=L('Home','হোম');nav.insertBefore(b,nav.firstChild)}
+  if(bn&&!bn.querySelector('[data-hm]')){const b=document.createElement('button');b.dataset.hm='1';b.innerHTML='<i>🏠</i><span>'+L('Home','হোম')+'</span>';bn.insertBefore(b,bn.firstChild)}
+  $$('#nav button,#bn button').forEach(b=>{
+   if(b.dataset.hm){if(b.classList.contains('on')!==show)b.classList.toggle('on',show)}
+   else if(show&&b.classList.contains('on'))b.classList.remove('on')});
+ }finally{nz=false}}
+function sync(){
+ const gate=document.body.classList.contains('gate'),show=homeOn&&!gate;
+ whm.hidden=!show;
+ if(show){if(lhm)lhm.hidden=true;main.hidden=true;if(cur!==sig()){build();refresh(false)}}
+ markNav(show)}
+const _r=window.render;
+window.render=function(){const r=_r.apply(this,arguments);try{sync()}catch(e){console.error(e)}return r};
+['#nav','#bn'].forEach(s=>{const e=$(s);if(e)new MutationObserver(()=>sync()).observe(e,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})});
+
+/* ---- interactions ---- */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-hm]');
+ if(t){homeOn=true;window.render();scrollTo(0,0);return}
+ if(homeOn&&e.target.closest('#nav button,#bn button,[data-xs],[data-v],[data-hx="favgo"]')){homeOn=false;setTimeout(()=>{if(!homeOn)window.render()},60)}
+},true);
+const qi=$('#q');if(qi)qi.addEventListener('input',()=>{if(homeOn&&qi.value.trim()){homeOn=false;window.render()}},true);
+whm.addEventListener('click',e=>{const b=e.target.closest('[data-ha]');if(!b)return;const a=b.dataset.ha;
+ if(a==='retry'){const k=b.dataset.k,s=S.find(z=>z.key===k);if(s){st[k]={s:'load',items:[]};paintRow(s);loadOne(s)}}
+ else if(a==='refresh')refresh(true);
+ else if(a==='cat'){hcat=b.dataset.c;build()}
+ else if(a==='dot'){hi=+b.dataset.n;hero()}});
+whm.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG')return;
+ if(t.classList.contains('hpo')){t.remove();return}
+ const p=document.createElement('div');p.className='ph';p.textContent='🎬';t.replaceWith(p)},true);
+setInterval(()=>{if(whm.hidden||document.hidden)return;if(cur!==sig()){build();refresh(false)}else{hi++;hero()}},5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!whm.hidden)refresh(false)});
+window.render();
+})();
+</script>
 </body></html>
