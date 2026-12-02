@@ -2018,8 +2018,18 @@ let cache={};try{cache=JSON.parse(localStorage.getItem(CK)||'{}')||{}}catch(_){c
 const save=()=>{try{localStorage.setItem(CK,JSON.stringify(cache))}catch(_){}};
 const css=document.createElement('style');
 css.textContent=`
-#whm{max-width:1300px;margin:auto;padding:14px 16px 70px}
+#whm{max-width:1300px;margin:auto;padding:14px 16px 70px;scroll-behavior:smooth}
 #whm[hidden]{display:none}
+html{scroll-behavior:smooth}
+body{overscroll-behavior-y:contain}
+#whm .hs,#whm .hb,#whm .hk,#whm .hr,#nav button,#bn button{transition:transform .28s cubic-bezier(.2,.75,.25,1),opacity .28s ease,background-color .28s ease,border-color .28s ease}
+#whm .hk:active{transform:scale(.975)}
+#whm .hp img{transition:transform .45s cubic-bezier(.2,.75,.25,1),filter .3s ease}
+#whm .hk:hover .hp img{transform:scale(1.035)}
+#whm .hrow{scroll-behavior:smooth;overscroll-behavior-x:contain}
+#whm .hs{animation:hsection .42s both}
+@keyframes hsection{from{opacity:.0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){html,#whm .hrow{scroll-behavior:auto}#whm .hs,#whm .hb,#whm .hk,#whm .hr,#nav button,#bn button{transition:none!important;animation:none!important}}
 #whm .hh{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
 #whm .hh h2{font-size:24px;line-height:1.1;flex:1}
 #whm .hu{color:var(--mu);font-size:12px}
@@ -2081,7 +2091,8 @@ const dir=()=>{let d=null;try{d=window.__wcDir&&window.__wcDir()}catch(_){}
  if(!d||!d.s){try{d=JSON.parse($('#what-dir-embed').textContent).dir}catch(_){d=null}}
  return d&&d.s?d:{s:{}}};
 const FOCUS=['redflix.club','vidbox.wtf','animedekho.tv','animesalt.cx','reanime.cz'];
-const sitesList=()=>{const d=dir(),all=SECS.flatMap(([k,en,bnm])=>(d.s[k]||[]).filter(r=>r&&okU(r.u)).map(r=>({k,sn:isBn()?bnm:en,n:r.n||host(r.u),u:r.u,i:r.i||'',key:host(r.u)})));
+const normHost=u=>host(u).toLowerCase().replace(/^www\\./,'').replace(/\\.$/,'');
+const sitesList=()=>{const d=dir(),all=SECS.flatMap(([k,en,bnm])=>(d.s[k]||[]).filter(r=>r&&okU(r.u)).map(r=>({k,sn:isBn()?bnm:en,n:r.n||host(r.u),u:r.u,i:r.i||'',key:normHost(r.u)})));
  const picked=FOCUS.map(h=>all.find(x=>x.key===h)).filter(Boolean);
  if(!picked.some(x=>x.key==='vidbox.wtf'))picked.splice(1,0,{k:'mv',sn:L('Movies','মুভি'),n:'VIDBOX',u:'https://vidbox.wtf/home',i:'',key:'vidbox.wtf'});
  return picked};
@@ -2116,11 +2127,17 @@ function parse(html,base){
 async function ft(url,opt,ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);try{return await fetch(url,Object.assign({signal:ac.signal},opt||{}))}finally{clearTimeout(tm)}}
 const txt=async(url,ms)=>{const r=await ft(url,{},ms);if(!r.ok)throw new Error('http');return r.text()};
 const dly=ms=>new Promise(r=>setTimeout(r,ms));
+function workerHits(j,s){
+ const groups=Array.isArray(j?.results)?j.results:Array.isArray(j?.data)?j.data:Array.isArray(j?.items)?j.items:[];
+ const sh=normHost(s.u),group=groups.find(x=>normHost(x?.u||x?.url||x?.site||'')===sh)||groups.find(x=>normHost(x?.n||'')===sh)||groups[0];
+ const raw=Array.isArray(group?.hits)?group.hits:Array.isArray(group?.items)?group.items:Array.isArray(group?.results)?group.results:[];
+ return raw.filter(z=>z&&(z.t||z.title)&&/^https?:/i.test(z.h||z.url||'')).map(z=>({t:String(z.t||z.title||''),h:z.h||z.url,i:/^https?:/i.test(z.i||z.image||'')?(z.i||z.image).replace(/^http:/i,'https:'):''})).filter(z=>{try{return normHost(z.h)===sh}catch(_){return false}});
+}
 const SRC=[
- s=>txt(s.u,8000).then(h=>parse(h,s.u)),
- s=>ft(api(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:'',sites:[{n:s.n,u:s.u,s:[s.u]}]})},15000).then(r=>r.json()).then(j=>{const g=j.results||[],x=g.find(z=>z.u===s.u)||g[0];return((x&&x.hits)||[]).filter(z=>z&&z.t&&/^https?:/i.test(z.h||'')).map(z=>({t:String(z.t),h:z.h,i:/^https?:/i.test(z.i||'')?z.i.replace(/^http:/i,'https:'):''}))}),
- s=>dly(5000).then(()=>txt('https://corsproxy.io/?url='+encodeURIComponent(s.u),12000)).then(h=>parse(h,s.u)),
- s=>dly(9000).then(()=>txt('https://api.allorigins.win/raw?url='+encodeURIComponent(s.u),12000)).then(h=>parse(h,s.u))
+ s=>ft(api(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:'',sites:[{n:s.n,u:s.u,s:[s.u]}]})},22000).then(r=>{if(!r.ok)throw new Error('worker '+r.status);return r.json()}).then(j=>workerHits(j,s)),
+ s=>txt(s.u,10000).then(h=>parse(h,s.u)),
+ s=>txt('https://corsproxy.io/?url='+encodeURIComponent(s.u),15000).then(h=>parse(h,s.u)),
+ s=>txt('https://api.allorigins.win/raw?url='+encodeURIComponent(s.u),15000).then(h=>parse(h,s.u))
 ];
 async function load(s){
  const need=r=>{if(!r||r.length<2)throw new Error('few');return r};
