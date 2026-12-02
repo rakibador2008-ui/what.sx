@@ -55,7 +55,9 @@ h2{font-size:20px;margin:26px 0 12px}
 .po{aspect-ratio:2/3;border-radius:10px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:10px;transition:transform .2s,box-shadow .2s}
 .card:hover .po{transform:scale(1.04);box-shadow:0 10px 30px #0007}
 .po img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.po span{position:relative;font-weight:800;font-size:16px;line-height:1.15;color:#fff;text-shadow:0 2px 8px #000a}
+.po span{position:relative;font-weight:800;font-size:16px;line-height:1.15;color:#fff;text-shadow:0 2px 8px #000a;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.home-intro{padding:18px 2px 12px}.home-kicker{font-size:11px;letter-spacing:.22em;font-weight:800;color:var(--ac);margin-bottom:8px}.home-intro h1{font-size:clamp(28px,6vw,42px);line-height:1.08;margin:0 0 8px}.home-intro p{color:var(--mu);margin:0 0 14px}.home-actions{display:flex;gap:10px;flex-wrap:wrap}.home-hero{min-height:250px;margin:12px 0 22px;background-position:center;background-size:cover}.home-hero h1{max-width:680px}.home-section-title{display:flex;align-items:center;gap:8px;margin:24px 0 12px;font-size:20px}.home-row{gap:12px;scroll-snap-type:x mandatory;padding:2px 2px 12px}.home-row .card{flex:0 0 clamp(122px,34vw,176px);scroll-snap-align:start}.home-row .po{border-radius:13px;box-shadow:0 8px 22px #0003}.home-row .card .m{line-height:1.35;min-height:34px}.home-sh{margin-top:8px}.home-sh h2{margin:24px 0 12px}.home-sh button{color:var(--mu);font-size:13px}
+@media(max-width:480px){.home-hero{min-height:220px;padding:18px}.home-row .card{flex-basis:36vw}.home-intro{padding-top:12px}}
 .m{color:var(--mu);font-size:13px;margin-top:6px}
 .empty{padding:50px 10px;text-align:center;color:var(--mu)}
 .modal{position:fixed;inset:0;background:#000c;z-index:50;display:grid;place-items:center;padding:14px;overflow:auto}
@@ -155,11 +157,12 @@ function render(){nav();schips();const m=$('#main');
 if(!q&&SF&&!filt()){m.innerHTML=recHtml();return}
 if(q||filt()){m.innerHTML=resultsHtml();return}
 if(v==='home'){const h=trend()[0]||S.items[0];let o='';
-o+=h?`<div class="hero" style="background:linear-gradient(90deg,#000b,#0000),${h.backdrop?`url('${esc(h.backdrop)}') center/cover`:grad(h.title)}"><div class="m" style="color:#ddd">${SEC[h.sec].n} · ${esc(h.genre)}</div><h1>${esc(h.title)}</h1><p>${esc(h.desc)}</p><div class="rowb"><button class="btn" data-play="${h.id}">Play</button>${ADM?'<button class="btn g" data-act="add">Add your own</button>':''}</div></div>`:`<div class="empty">Nothing here yet. Use Add to upload your first title.</div>`;
-const cw=(S.watch||[]).map(id=>S.items.find(i=>i.id===id)).filter(Boolean);if(cw.length)o+=`<h2>Continue watching</h2><div class="row">${cw.map(i=>`<div class="cw">${card(i)}<button class="x ux" data-unw="${i.id}" aria-label="Remove">✕</button></div>`).join('')}</div>`;
-o+=rowH('Trending now',trend())+rowH('Popular',pop())+rowH('Recently added',recent())+genreChips();
-for(const k in SEC){const r=S.items.filter(i=>i.sec===k);if(r.length)o+=`<div class="sh"><h2>${SEC[k].n}</h2><button data-v="${k}">View all</button></div><div class="row">${r.map(card).join('')}</div>`}
-m.innerHTML=o}
+o+=`<div class="home-intro"><div class="home-kicker">WHAT · DISCOVER</div><h1>Find your next favorite</h1><p>Movies, anime and series from your personal catalog.</p><div class="home-actions"><button class="btn" data-v="movies">Browse movies</button><button class="btn g" data-act="add">${ADM?'＋ Add title':'Explore catalog'}</button></div></div>`;
+o+=h?`<div class="hero home-hero" style="background:linear-gradient(90deg,#07070bdc 0%,#07070b80 52%,#07070b18 100%),${h.backdrop?`url('${esc(h.backdrop)}') center/cover`:grad(h.title)}"><div class="m" style="color:#ddd">${SEC[h.sec].n} · ${esc(h.genre||'Featured')}</div><h1>${esc(h.title)}</h1><p>${esc(h.desc||'Explore this title in your WHAT catalog.')}</p><div class="rowb"><button class="btn" data-id="${h.id}">View details</button>${ADM?'<button class="btn g" data-act="add">Add your own</button>':''}</div></div>`:`<div class="empty">Your catalog is ready for titles. ${ADM?'Use Add title to add your first movie or series.':'Browse the catalog to get started.'}</div>`;
+const cw=(S.watch||[]).map(id=>S.items.find(i=>i.id===id)).filter(Boolean);if(cw.length)o+=`<h2 class="home-section-title">Continue watching</h2><div class="row home-row">${cw.map(i=>`<div class="cw">${card(i)}<button class="x ux" data-unw="${i.id}" aria-label="Remove">✕</button></div>`).join('')}</div>`;
+o+=rowH('Trending now',trend())+rowH('Popular movies',pop().filter(i=>i.sec==='movies'))+rowH('Anime',pop().filter(i=>i.sec==='anime'))+rowH('Web series',pop().filter(i=>i.sec==='series'))+rowH('Recently added',recent())+genreChips();
+for(const k of Object.keys(SEC)){const r=S.items.filter(i=>i.sec===k);if(r.length)o+=`<div class="sh home-sh"><h2>${SEC[k].n}</h2><button data-v="${k}">View all →</button></div><div class="row home-row">${r.map(card).join('')}</div>`}
+m.innerHTML=o;whatHomeHydratePosters()}
 else if(v==='detail'){m.innerHTML=detailHtml();hls()}
 else if(v==='genre'){const r=S.items.filter(i=>i.genre===gv);m.innerHTML=`<h2>${esc(gv)}</h2>`+(r.length?`<div class="grid">${r.map(card).join('')}</div>`:'<div class="empty">No titles here yet.</div>')}
 else if(SEC[v]){const g=['All',...SEC[v].g];const r=S.items.filter(i=>i.sec===v&&(f==='All'||i.genre===f));
@@ -322,7 +325,16 @@ const tscore=i=>(+i.rating||0)+(i.trending?5:0)+((+i.year||2000)-2000)/20;
 const trend=()=>[...S.items].sort((a,b)=>tscore(b)-tscore(a));
 const pop=()=>[...S.items].sort((a,b)=>(+b.rating||0)-(+a.rating||0));
 const recent=()=>S.items.filter(i=>ts(i)).sort((a,b)=>ts(b)-ts(a));
-const rowH=(t,r)=>r.length?`<h2>${t}</h2><div class="row">${r.slice(0,12).map(card).join('')}</div>`:'';
+const rowH=(t,r)=>r.length?`<h2 class="home-section-title">${t}</h2><div class="row home-row">${r.slice(0,14).map(card).join('')}</div>`:'';
+// Fill missing artwork from the user's existing TMDB key; no third-party page scraping.
+async function whatHomeHydratePosters(){
+ if(window.__WHAT_HOME_POSTERS_RUNNING)return;let key='';try{key=localStorage.getItem('what_tmdb')||''}catch(_){}if(!key)return;
+ const cacheKey='what_home_poster_cache_v1';let cache={};try{cache=JSON.parse(localStorage.getItem(cacheKey)||'{}')||{}}catch(_){}
+ const todo=S.items.filter(it=>it&&it.title&&!it.poster&&!cache[it.id]).slice(0,20);if(!todo.length)return;window.__WHAT_HOME_POSTERS_RUNNING=true;let changed=false;
+ for(const it of todo){try{const type=it.sec==='series'?'tv':'movie',url='https://api.themoviedb.org/3/search/'+type+'?api_key='+encodeURIComponent(key)+'&query='+encodeURIComponent(it.title)+(it.year?'&year='+encodeURIComponent(it.year):''),res=await fetch(url);if(!res.ok){cache[it.id]={miss:Date.now()};continue}const data=await res.json(),list=data.results||[],best=list.find(x=>!it.year||String(x.release_date||x.first_air_date||'').startsWith(String(it.year)))||list[0];if(best){if(best.poster_path)it.poster='https://image.tmdb.org/t/p/w500'+best.poster_path;if(best.backdrop_path)it.backdrop='https://image.tmdb.org/t/p/w1280'+best.backdrop_path;if(best.vote_average&&(!it.rating||+it.rating===0))it.rating=Number(best.vote_average).toFixed(1);if(best.overview&&!it.desc)it.desc=best.overview;cache[it.id]={poster:it.poster||'',backdrop:it.backdrop||'',at:Date.now()};changed=true}else cache[it.id]={miss:Date.now()};
+ }catch(_){cache[it.id]={miss:Date.now()}}}
+ try{localStorage.setItem(cacheKey,JSON.stringify(cache))}catch(_){}if(changed){save();render()}window.__WHAT_HOME_POSTERS_RUNNING=false;
+}
 async function whatFillMissingPosters(){let k='';try{k=localStorage.getItem('what_tmdb')||''}catch(_){}if(!k){alert('Save your TMDB API key first.');return}const list=S.items.filter(x=>!x.poster&&x.title).slice(0,100);if(!list.length){alert('No missing posters found.');return}let added=0;for(const it of list){try{const type=it.sec==='series'?'tv':'movie',url='https://api.themoviedb.org/3/search/'+type+'?api_key='+encodeURIComponent(k)+'&query='+encodeURIComponent(it.title),r=await fetch(url);if(!r.ok)continue;const j=await r.json(),best=(j.results||[]).find(x=>!it.year||String(x.release_date||x.first_air_date||'').startsWith(String(it.year)))||(j.results||[])[0];if(best){if(best.poster_path)it.poster='https://image.tmdb.org/t/p/w500'+best.poster_path;if(best.backdrop_path)it.backdrop='https://image.tmdb.org/t/p/w1280'+best.backdrop_path;if(best.vote_average)it.rating=Number(best.vote_average).toFixed(1);if(best.overview&&!it.desc)it.desc=best.overview;added++}}catch(_){}}save();render();alert('Poster lookup finished. Updated '+added+' titles; unmatched items remain unchanged.')}
 function genreChips(){const G=[...new Set(S.items.map(i=>i.genre))];return G.length?`<h2>Browse by genre</h2><div class="chips">${G.map(g=>`<button class="chip" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>`:''}
 async function loadBase(){let j=null;try{const r=await fetch('catalog.json',{cache:'no-store'});if(r.ok)j=await r.json()}catch(e){}if(!j||!Array.isArray(j.items))j=EMBEDDED_CATALOG;if(!j||!Array.isArray(j.items))return;S.items=S.items.filter(i=>!/^d\d+$/.test(i.id));(j.items||[]).forEach(x=>{if(x&&x.id&&x.title&&!S.items.some(y=>y.id===x.id))S.items.push({...x,ext:'base'})});S.seeded=true}
@@ -2045,6 +2057,11 @@ css.textContent=`
 #whm .hp img{width:100%;height:100%;object-fit:cover;display:block}
 #whm .ph{width:100%;height:100%;display:grid;place-items:center;font-size:28px;background:linear-gradient(160deg,var(--sf),#2a0d10)}
 #whm .ht{font-size:12.5px;line-height:1.3;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#whm .hsource{font-size:10px;color:var(--mu);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#whm .hrecent .hk{flex-basis:112px}
+#whm .hrecent .hp{aspect-ratio:2/3}
+#whm .hrecent .hrow{padding-bottom:8px}
+
 #whm .sk{background:linear-gradient(90deg,var(--sf) 25%,#8883 50%,var(--sf) 75%);background-size:200% 100%;animation:hsk 1.2s infinite}
 #whm .ht.sk{height:12px;border-radius:6px;width:80%}
 @keyframes hsk{to{background-position:-200% 0}}
@@ -2063,7 +2080,11 @@ const whm=document.createElement('div');whm.id='whm';whm.hidden=true;(lhm||main)
 const dir=()=>{let d=null;try{d=window.__wcDir&&window.__wcDir()}catch(_){}
  if(!d||!d.s){try{d=JSON.parse($('#what-dir-embed').textContent).dir}catch(_){d=null}}
  return d&&d.s?d:{s:{}}};
-const sitesList=()=>{const d=dir();return SECS.flatMap(([k,en,bnm])=>(d.s[k]||[]).filter(r=>r&&okU(r.u)).map(r=>({k,sn:isBn()?bnm:en,n:r.n||host(r.u),u:r.u,i:r.i||'',key:host(r.u)})))};
+const FOCUS=['redflix.club','vidbox.wtf','animedekho.tv','animesalt.cx','reanime.cz'];
+const sitesList=()=>{const d=dir(),all=SECS.flatMap(([k,en,bnm])=>(d.s[k]||[]).filter(r=>r&&okU(r.u)).map(r=>({k,sn:isBn()?bnm:en,n:r.n||host(r.u),u:r.u,i:r.i||'',key:host(r.u)})));
+ const picked=FOCUS.map(h=>all.find(x=>x.key===h)).filter(Boolean);
+ if(!picked.some(x=>x.key==='vidbox.wtf'))picked.splice(1,0,{k:'mv',sn:L('Movies','মুভি'),n:'VIDBOX',u:'https://vidbox.wtf/home',i:'',key:'vidbox.wtf'});
+ return picked};
 
 /* ---- page parser: finds poster + title + link cards on a site's home page ---- */
 function parse(html,base){
@@ -2109,7 +2130,10 @@ async function load(s){
 let S=[],st={},cur='',hcat='all',hi=0,busy=false;
 const list=()=>S.filter(s=>hcat==='all'||s.k===hcat);
 const sig=()=>JSON.stringify([sitesList().map(s=>s.u),hcat,isBn()]);
-const cardsHtml=x=>x.items.map(z=>`<a class="hk" href="${esc(z.h)}" target="_blank" rel="noopener noreferrer"><div class="hp">${z.i?`<img src="${esc(z.i)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<div class="ph">🎬</div>'}</div><div class="ht">${esc(z.t)}</div></a>`).join('');
+const cardsHtml=x=>x.items.map(z=>`<a class="hk" href="${esc(z.h)}" target="_blank" rel="noopener noreferrer"><div class="hp">${z.i?`<img src="${esc(z.i)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.innerHTML='<div class=&quot;ph&quot;>🎬</div>'">`:'<div class="ph">🎬</div>'}</div><div class="ht">${esc(z.t)}</div></a>`).join('');
+function recentCards(){const all=[],seen=new Set();S.forEach(site=>{const x=st[site.key]||cache[site.key];(x&&x.items||[]).slice(0,8).forEach(z=>{const k=String(z.t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();if(!k||seen.has(k)||!z.h)return;seen.add(k);all.push({...z,source:site.n,stamp:(cache[site.key]||{}).ts||0})})});
+ all.sort((a,b)=>b.stamp-a.stamp);return all.slice(0,24).map(z=>`<a class="hk" href="${esc(z.h)}" target="_blank" rel="noopener noreferrer"><div class="hp">${z.i?`<img src="${esc(z.i)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.innerHTML='<div class=&quot;ph&quot;>🎬</div>'">`:'<div class="ph">🎬</div>'}</div><div class="ht">${esc(z.t)}</div><div class="hsource">${esc(z.source)}</div></a>`).join('')}
+function paintRecent(){const el=$('#hrecentrow');if(!el)return;const h=recentCards();el.innerHTML=h||`<div class="hfail">${L('Recently added titles will appear here after the selected sites load.','নির্বাচিত সাইটগুলো লোড হলে নতুন কনটেন্ট এখানে দেখাবে।')}</div>`}
 function paintRow(s){
  const el=whm.querySelector('[data-rk="'+CSS.escape(s.key)+'"]');if(!el)return;
  const x=st[s.key];let h;
@@ -2131,13 +2155,13 @@ function build(){
  S.forEach(s=>{if(!st[s.key]){const c=cache[s.key];st[s.key]={s:c?'ok':'load',items:c?c.items:[]}}});
  const cats=SECS.filter(([k])=>S.some(s=>s.k===k)),ls=list(),seenK=new Set();
  const rows=ls.filter(s=>!seenK.has(s.key)&&seenK.add(s.key)).map(s=>`<section class="hs"><div class="hsh"><span class="hlg" style="${s.i?`background-image:url('${esc(bgU(s.i))}')`:''}">${s.i?'':esc((s.n||'?')[0])}</span><b>${esc(s.n)}<small>${esc(s.sn)}</small></b><a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${L('Open','খুলুন')} ↗</a></div><div class="hrow" data-rk="${esc(s.key)}"></div></section>`).join('');
- whm.innerHTML=`<div class="hh"><h2>${L('Home','হোম')}</h2><span class="hu" id="hu"></span><button class="hr${busy?' b':''}" data-ha="refresh"><i>↻</i> ${L('Refresh','রিফ্রেশ')}</button></div><div id="hhero"></div>${cats.length>1?`<div class="hc"><button data-ha="cat" data-c="all" class="${hcat==='all'?'on':''}">${L('All','সব')}</button>${cats.map(([k,en,bnm])=>`<button data-ha="cat" data-c="${k}" class="${hcat===k?'on':''}">${isBn()?bnm:en}</button>`).join('')}</div>`:''}${rows||`<div class="he">${L('No sites added yet. Add links in the other tabs and they will show up here.','এখনো কোনো সাইট যোগ করা হয়নি। অন্য ট্যাবে লিঙ্ক যোগ করলে এখানে দেখা যাবে।')}</div>`}`;
- ls.forEach(paintRow);hero();stamp()}
+ whm.innerHTML=`<div class="hh"><h2>${L('Home','হোম')}</h2><span class="hu" id="hu"></span><button class="hr${busy?' b':''}" data-ha="refresh"><i>↻</i> ${L('Refresh','রিফ্রেশ')}</button></div><div id="hhero"></div><section class="hs hrecent"><div class="hsh"><b>${L('Recently Added','সম্প্রতি যোগ হয়েছে')}<small>${L('Latest from selected providers','নির্বাচিত সাইটের নতুন কনটেন্ট')}</small></b></div><div class="hrow" id="hrecentrow"></div></section>${cats.length>1?`<div class="hc"><button data-ha="cat" data-c="all" class="${hcat==='all'?'on':''}">${L('All','সব')}</button>${cats.map(([k,en,bnm])=>`<button data-ha="cat" data-c="${k}" class="${hcat===k?'on':''}">${isBn()?bnm:en}</button>`).join('')}</div>`:''}${rows||`<div class="he">${L('No focused sites available. Check your provider links.','নির্বাচিত সাইটগুলো পাওয়া যায়নি। প্রোভাইডার লিংক পরীক্ষা করুন।')}</div>`}`;
+ ls.forEach(paintRow);paintRecent();hero();stamp()}
 async function loadOne(s){
  const items=await load(s);
  if(items.length){cache[s.key]={ts:Date.now(),items:items.slice(0,24)};st[s.key]={s:'ok',items:cache[s.key].items};save()}
  else st[s.key]={s:'fail',items:(cache[s.key]||{}).items||[]};
- paintRow(s);hero();stamp();return items.length>0}
+ paintRow(s);paintRecent();hero();stamp();return items.length>0}
 async function refresh(force){
  if(busy)return;
  const seenK=new Set(),todo=S.filter(s=>!seenK.has(s.key)&&seenK.add(s.key)&&(force||!cache[s.key]||Date.now()-cache[s.key].ts>STALE));
