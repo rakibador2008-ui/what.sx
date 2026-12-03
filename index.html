@@ -2452,7 +2452,8 @@ const fill=(t,u,q)=>t.replace('{o}',origin(u)).replace(/\{q\}/g,encodeURICompone
 const cands=(u,q)=>{const f=tpl(u);return [f].concat(PATS.filter(p=>p!==f)).slice(0,4).map(t=>fill(t,u,q))};
 const learn=(u,q,v)=>{try{const h=host(u),o=getT(),k=encodeURIComponent(q);if(!v||o[h]||!v.includes(k)||!v.startsWith(origin(u)))return;o[h]=v.replace(origin(u),'{o}').replace(k,'{q}');setT(o)}catch(_){}};
 const api=()=>{try{return(localStorage.getItem(AK)||AD).trim()}catch(_){return AD}};
-const rapi=()=>{try{return(localStorage.getItem(RK)||'').trim()}catch(_){return''}};
+const RD='https://workresolver.rakibador2008.workers.dev';
+const rapi=()=>{try{return(localStorage.getItem(RK)||RD).trim()}catch(_){return RD}};
 const dirData=()=>{let d=null;try{d=window.__wcDir&&window.__wcDir()}catch(_){}
  if(!d||!d.s){try{d=JSON.parse(document.getElementById('what-dir-embed').textContent).dir}catch(_){d=null}}
  return d&&d.s?d:{s:{}}};
