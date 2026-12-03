@@ -55,9 +55,7 @@ h2{font-size:20px;margin:26px 0 12px}
 .po{aspect-ratio:2/3;border-radius:10px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:10px;transition:transform .2s,box-shadow .2s}
 .card:hover .po{transform:scale(1.04);box-shadow:0 10px 30px #0007}
 .po img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.po span{position:relative;font-weight:800;font-size:16px;line-height:1.15;color:#fff;text-shadow:0 2px 8px #000a;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.home-intro{padding:18px 2px 12px}.home-kicker{font-size:11px;letter-spacing:.22em;font-weight:800;color:var(--ac);margin-bottom:8px}.home-intro h1{font-size:clamp(28px,6vw,42px);line-height:1.08;margin:0 0 8px}.home-intro p{color:var(--mu);margin:0 0 14px}.home-actions{display:flex;gap:10px;flex-wrap:wrap}.home-hero{min-height:250px;margin:12px 0 22px;background-position:center;background-size:cover}.home-hero h1{max-width:680px}.home-section-title{display:flex;align-items:center;gap:8px;margin:24px 0 12px;font-size:20px}.home-row{gap:12px;scroll-snap-type:x mandatory;padding:2px 2px 12px}.home-row .card{flex:0 0 clamp(122px,34vw,176px);scroll-snap-align:start}.home-row .po{border-radius:13px;box-shadow:0 8px 22px #0003}.home-row .card .m{line-height:1.35;min-height:34px}.home-sh{margin-top:8px}.home-sh h2{margin:24px 0 12px}.home-sh button{color:var(--mu);font-size:13px}
-@media(max-width:480px){.home-hero{min-height:220px;padding:18px}.home-row .card{flex-basis:36vw}.home-intro{padding-top:12px}}
+.po span{position:relative;font-weight:800;font-size:16px;line-height:1.15;color:#fff;text-shadow:0 2px 8px #000a}
 .m{color:var(--mu);font-size:13px;margin-top:6px}
 .empty{padding:50px 10px;text-align:center;color:var(--mu)}
 .modal{position:fixed;inset:0;background:#000c;z-index:50;display:grid;place-items:center;padding:14px;overflow:auto}
@@ -157,12 +155,11 @@ function render(){nav();schips();const m=$('#main');
 if(!q&&SF&&!filt()){m.innerHTML=recHtml();return}
 if(q||filt()){m.innerHTML=resultsHtml();return}
 if(v==='home'){const h=trend()[0]||S.items[0];let o='';
-o+=`<div class="home-intro"><div class="home-kicker">WHAT · DISCOVER</div><h1>Find your next favorite</h1><p>Movies, anime and series from your personal catalog.</p><div class="home-actions"><button class="btn" data-v="movies">Browse movies</button><button class="btn g" data-act="add">${ADM?'＋ Add title':'Explore catalog'}</button></div></div>`;
-o+=h?`<div class="hero home-hero" style="background:linear-gradient(90deg,#07070bdc 0%,#07070b80 52%,#07070b18 100%),${h.backdrop?`url('${esc(h.backdrop)}') center/cover`:grad(h.title)}"><div class="m" style="color:#ddd">${SEC[h.sec].n} · ${esc(h.genre||'Featured')}</div><h1>${esc(h.title)}</h1><p>${esc(h.desc||'Explore this title in your WHAT catalog.')}</p><div class="rowb"><button class="btn" data-id="${h.id}">View details</button>${ADM?'<button class="btn g" data-act="add">Add your own</button>':''}</div></div>`:`<div class="empty">Your catalog is ready for titles. ${ADM?'Use Add title to add your first movie or series.':'Browse the catalog to get started.'}</div>`;
-const cw=(S.watch||[]).map(id=>S.items.find(i=>i.id===id)).filter(Boolean);if(cw.length)o+=`<h2 class="home-section-title">Continue watching</h2><div class="row home-row">${cw.map(i=>`<div class="cw">${card(i)}<button class="x ux" data-unw="${i.id}" aria-label="Remove">✕</button></div>`).join('')}</div>`;
-o+=rowH('Trending now',trend())+rowH('Popular movies',pop().filter(i=>i.sec==='movies'))+rowH('Anime',pop().filter(i=>i.sec==='anime'))+rowH('Web series',pop().filter(i=>i.sec==='series'))+rowH('Recently added',recent())+genreChips();
-for(const k of Object.keys(SEC)){const r=S.items.filter(i=>i.sec===k);if(r.length)o+=`<div class="sh home-sh"><h2>${SEC[k].n}</h2><button data-v="${k}">View all →</button></div><div class="row home-row">${r.map(card).join('')}</div>`}
-m.innerHTML=o;whatHomeHydratePosters()}
+o+=h?`<div class="hero" style="background:linear-gradient(90deg,#000b,#0000),${h.backdrop?`url('${esc(h.backdrop)}') center/cover`:grad(h.title)}"><div class="m" style="color:#ddd">${SEC[h.sec].n} · ${esc(h.genre)}</div><h1>${esc(h.title)}</h1><p>${esc(h.desc)}</p><div class="rowb"><button class="btn" data-play="${h.id}">Play</button>${ADM?'<button class="btn g" data-act="add">Add your own</button>':''}</div></div>`:`<div class="empty">Nothing here yet. Use Add to upload your first title.</div>`;
+const cw=(S.watch||[]).map(id=>S.items.find(i=>i.id===id)).filter(Boolean);if(cw.length)o+=`<h2>Continue watching</h2><div class="row">${cw.map(i=>`<div class="cw">${card(i)}<button class="x ux" data-unw="${i.id}" aria-label="Remove">✕</button></div>`).join('')}</div>`;
+o+=rowH('Trending now',trend())+rowH('Popular',pop())+rowH('Recently added',recent())+genreChips();
+for(const k in SEC){const r=S.items.filter(i=>i.sec===k);if(r.length)o+=`<div class="sh"><h2>${SEC[k].n}</h2><button data-v="${k}">View all</button></div><div class="row">${r.map(card).join('')}</div>`}
+m.innerHTML=o}
 else if(v==='detail'){m.innerHTML=detailHtml();hls()}
 else if(v==='genre'){const r=S.items.filter(i=>i.genre===gv);m.innerHTML=`<h2>${esc(gv)}</h2>`+(r.length?`<div class="grid">${r.map(card).join('')}</div>`:'<div class="empty">No titles here yet.</div>')}
 else if(SEC[v]){const g=['All',...SEC[v].g];const r=S.items.filter(i=>i.sec===v&&(f==='All'||i.genre===f));
@@ -325,16 +322,7 @@ const tscore=i=>(+i.rating||0)+(i.trending?5:0)+((+i.year||2000)-2000)/20;
 const trend=()=>[...S.items].sort((a,b)=>tscore(b)-tscore(a));
 const pop=()=>[...S.items].sort((a,b)=>(+b.rating||0)-(+a.rating||0));
 const recent=()=>S.items.filter(i=>ts(i)).sort((a,b)=>ts(b)-ts(a));
-const rowH=(t,r)=>r.length?`<h2 class="home-section-title">${t}</h2><div class="row home-row">${r.slice(0,14).map(card).join('')}</div>`:'';
-// Fill missing artwork from the user's existing TMDB key; no third-party page scraping.
-async function whatHomeHydratePosters(){
- if(window.__WHAT_HOME_POSTERS_RUNNING)return;let key='';try{key=localStorage.getItem('what_tmdb')||''}catch(_){}if(!key)return;
- const cacheKey='what_home_poster_cache_v1';let cache={};try{cache=JSON.parse(localStorage.getItem(cacheKey)||'{}')||{}}catch(_){}
- const todo=S.items.filter(it=>it&&it.title&&!it.poster&&!cache[it.id]).slice(0,20);if(!todo.length)return;window.__WHAT_HOME_POSTERS_RUNNING=true;let changed=false;
- for(const it of todo){try{const type=it.sec==='series'?'tv':'movie',url='https://api.themoviedb.org/3/search/'+type+'?api_key='+encodeURIComponent(key)+'&query='+encodeURIComponent(it.title)+(it.year?'&year='+encodeURIComponent(it.year):''),res=await fetch(url);if(!res.ok){cache[it.id]={miss:Date.now()};continue}const data=await res.json(),list=data.results||[],best=list.find(x=>!it.year||String(x.release_date||x.first_air_date||'').startsWith(String(it.year)))||list[0];if(best){if(best.poster_path)it.poster='https://image.tmdb.org/t/p/w500'+best.poster_path;if(best.backdrop_path)it.backdrop='https://image.tmdb.org/t/p/w1280'+best.backdrop_path;if(best.vote_average&&(!it.rating||+it.rating===0))it.rating=Number(best.vote_average).toFixed(1);if(best.overview&&!it.desc)it.desc=best.overview;cache[it.id]={poster:it.poster||'',backdrop:it.backdrop||'',at:Date.now()};changed=true}else cache[it.id]={miss:Date.now()};
- }catch(_){cache[it.id]={miss:Date.now()}}}
- try{localStorage.setItem(cacheKey,JSON.stringify(cache))}catch(_){}if(changed){save();render()}window.__WHAT_HOME_POSTERS_RUNNING=false;
-}
+const rowH=(t,r)=>r.length?`<h2>${t}</h2><div class="row">${r.slice(0,12).map(card).join('')}</div>`:'';
 async function whatFillMissingPosters(){let k='';try{k=localStorage.getItem('what_tmdb')||''}catch(_){}if(!k){alert('Save your TMDB API key first.');return}const list=S.items.filter(x=>!x.poster&&x.title).slice(0,100);if(!list.length){alert('No missing posters found.');return}let added=0;for(const it of list){try{const type=it.sec==='series'?'tv':'movie',url='https://api.themoviedb.org/3/search/'+type+'?api_key='+encodeURIComponent(k)+'&query='+encodeURIComponent(it.title),r=await fetch(url);if(!r.ok)continue;const j=await r.json(),best=(j.results||[]).find(x=>!it.year||String(x.release_date||x.first_air_date||'').startsWith(String(it.year)))||(j.results||[])[0];if(best){if(best.poster_path)it.poster='https://image.tmdb.org/t/p/w500'+best.poster_path;if(best.backdrop_path)it.backdrop='https://image.tmdb.org/t/p/w1280'+best.backdrop_path;if(best.vote_average)it.rating=Number(best.vote_average).toFixed(1);if(best.overview&&!it.desc)it.desc=best.overview;added++}}catch(_){}}save();render();alert('Poster lookup finished. Updated '+added+' titles; unmatched items remain unchanged.')}
 function genreChips(){const G=[...new Set(S.items.map(i=>i.genre))];return G.length?`<h2>Browse by genre</h2><div class="chips">${G.map(g=>`<button class="chip" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>`:''}
 async function loadBase(){let j=null;try{const r=await fetch('catalog.json',{cache:'no-store'});if(r.ok)j=await r.json()}catch(e){}if(!j||!Array.isArray(j.items))j=EMBEDDED_CATALOG;if(!j||!Array.isArray(j.items))return;S.items=S.items.filter(i=>!/^d\d+$/.test(i.id));(j.items||[]).forEach(x=>{if(x&&x.id&&x.title&&!S.items.some(y=>y.id===x.id))S.items.push({...x,ext:'base'})});S.seeded=true}
@@ -2011,25 +1999,15 @@ const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(_){retu
 const SECS=[['mv','Movies','মুভি'],['an','Anime','অ্যানিমে'],['cm','Comics','কমিক্স'],['hda','Hindi Dub Anime','হিন্দি ডাব অ্যানিমে'],['hdm','Hindi Dub Movie','হিন্দি ডাব মুভি']];
 const isBn=()=>document.documentElement.lang==='bn';
 const L=(e,b)=>isBn()?b:e;
-const CK='what_home_v1',STALE=4*60e3;
+const CK='what_home_v1',STALE=4*60e3,SITE_ROWS=false;/* Home এর সাইট-সারি বন্ধ (IMDb সেকশন দেখানো হয়); true করলে আগের মতো ফিরবে */
 const AK='what_find_api',AD='https://what-checker.rakibador2008.workers.dev';
 const api=()=>{try{return(localStorage.getItem(AK)||AD).trim()}catch(_){return AD}};
 let cache={};try{cache=JSON.parse(localStorage.getItem(CK)||'{}')||{}}catch(_){cache={}}
 const save=()=>{try{localStorage.setItem(CK,JSON.stringify(cache))}catch(_){}};
 const css=document.createElement('style');
 css.textContent=`
-#whm{max-width:1300px;margin:auto;padding:14px 16px 70px;scroll-behavior:smooth}
+#whm{max-width:1300px;margin:auto;padding:14px 16px 70px}
 #whm[hidden]{display:none}
-html{scroll-behavior:smooth}
-body{overscroll-behavior-y:contain}
-#whm .hs,#whm .hb,#whm .hk,#whm .hr,#nav button,#bn button{transition:transform .28s cubic-bezier(.2,.75,.25,1),opacity .28s ease,background-color .28s ease,border-color .28s ease}
-#whm .hk:active{transform:scale(.975)}
-#whm .hp img{transition:transform .45s cubic-bezier(.2,.75,.25,1),filter .3s ease}
-#whm .hk:hover .hp img{transform:scale(1.035)}
-#whm .hrow{scroll-behavior:smooth;overscroll-behavior-x:contain}
-#whm .hs{animation:hsection .42s both}
-@keyframes hsection{from{opacity:.0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){html,#whm .hrow{scroll-behavior:auto}#whm .hs,#whm .hb,#whm .hk,#whm .hr,#nav button,#bn button{transition:none!important;animation:none!important}}
 #whm .hh{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
 #whm .hh h2{font-size:24px;line-height:1.1;flex:1}
 #whm .hu{color:var(--mu);font-size:12px}
@@ -2067,11 +2045,6 @@ body{overscroll-behavior-y:contain}
 #whm .hp img{width:100%;height:100%;object-fit:cover;display:block}
 #whm .ph{width:100%;height:100%;display:grid;place-items:center;font-size:28px;background:linear-gradient(160deg,var(--sf),#2a0d10)}
 #whm .ht{font-size:12.5px;line-height:1.3;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#whm .hsource{font-size:10px;color:var(--mu);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#whm .hrecent .hk{flex-basis:112px}
-#whm .hrecent .hp{aspect-ratio:2/3}
-#whm .hrecent .hrow{padding-bottom:8px}
-
 #whm .sk{background:linear-gradient(90deg,var(--sf) 25%,#8883 50%,var(--sf) 75%);background-size:200% 100%;animation:hsk 1.2s infinite}
 #whm .ht.sk{height:12px;border-radius:6px;width:80%}
 @keyframes hsk{to{background-position:-200% 0}}
@@ -2090,12 +2063,7 @@ const whm=document.createElement('div');whm.id='whm';whm.hidden=true;(lhm||main)
 const dir=()=>{let d=null;try{d=window.__wcDir&&window.__wcDir()}catch(_){}
  if(!d||!d.s){try{d=JSON.parse($('#what-dir-embed').textContent).dir}catch(_){d=null}}
  return d&&d.s?d:{s:{}}};
-const FOCUS=['redflix.club','vidbox.wtf','animedekho.tv','animesalt.cx','reanime.cz'];
-const normHost=u=>host(u).toLowerCase().replace(/^www\\./,'').replace(/\\.$/,'');
-const sitesList=()=>{const d=dir(),all=SECS.flatMap(([k,en,bnm])=>(d.s[k]||[]).filter(r=>r&&okU(r.u)).map(r=>({k,sn:isBn()?bnm:en,n:r.n||host(r.u),u:r.u,i:r.i||'',key:normHost(r.u)})));
- const picked=FOCUS.map(h=>all.find(x=>x.key===h)).filter(Boolean);
- if(!picked.some(x=>x.key==='vidbox.wtf'))picked.splice(1,0,{k:'mv',sn:L('Movies','মুভি'),n:'VIDBOX',u:'https://vidbox.wtf/home',i:'',key:'vidbox.wtf'});
- return picked};
+const sitesList=()=>{const d=dir();return SECS.flatMap(([k,en,bnm])=>(d.s[k]||[]).filter(r=>r&&okU(r.u)).map(r=>({k,sn:isBn()?bnm:en,n:r.n||host(r.u),u:r.u,i:r.i||'',key:host(r.u)})))};
 
 /* ---- page parser: finds poster + title + link cards on a site's home page ---- */
 function parse(html,base){
@@ -2127,17 +2095,11 @@ function parse(html,base){
 async function ft(url,opt,ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);try{return await fetch(url,Object.assign({signal:ac.signal},opt||{}))}finally{clearTimeout(tm)}}
 const txt=async(url,ms)=>{const r=await ft(url,{},ms);if(!r.ok)throw new Error('http');return r.text()};
 const dly=ms=>new Promise(r=>setTimeout(r,ms));
-function workerHits(j,s){
- const groups=Array.isArray(j?.results)?j.results:Array.isArray(j?.data)?j.data:Array.isArray(j?.items)?j.items:[];
- const sh=normHost(s.u),group=groups.find(x=>normHost(x?.u||x?.url||x?.site||'')===sh)||groups.find(x=>normHost(x?.n||'')===sh)||groups[0];
- const raw=Array.isArray(group?.hits)?group.hits:Array.isArray(group?.items)?group.items:Array.isArray(group?.results)?group.results:[];
- return raw.filter(z=>z&&(z.t||z.title)&&/^https?:/i.test(z.h||z.url||'')).map(z=>({t:String(z.t||z.title||''),h:z.h||z.url,i:/^https?:/i.test(z.i||z.image||'')?(z.i||z.image).replace(/^http:/i,'https:'):''})).filter(z=>{try{return normHost(z.h)===sh}catch(_){return false}});
-}
 const SRC=[
- s=>ft(api(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:'',sites:[{n:s.n,u:s.u,s:[s.u]}]})},22000).then(r=>{if(!r.ok)throw new Error('worker '+r.status);return r.json()}).then(j=>workerHits(j,s)),
- s=>txt(s.u,10000).then(h=>parse(h,s.u)),
- s=>txt('https://corsproxy.io/?url='+encodeURIComponent(s.u),15000).then(h=>parse(h,s.u)),
- s=>txt('https://api.allorigins.win/raw?url='+encodeURIComponent(s.u),15000).then(h=>parse(h,s.u))
+ s=>txt(s.u,8000).then(h=>parse(h,s.u)),
+ s=>ft(api(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:'',sites:[{n:s.n,u:s.u,s:[s.u]}]})},15000).then(r=>r.json()).then(j=>{const g=j.results||[],x=g.find(z=>z.u===s.u)||g[0];return((x&&x.hits)||[]).filter(z=>z&&z.t&&/^https?:/i.test(z.h||'')).map(z=>({t:String(z.t),h:z.h,i:/^https?:/i.test(z.i||'')?z.i.replace(/^http:/i,'https:'):''}))}),
+ s=>dly(5000).then(()=>txt('https://corsproxy.io/?url='+encodeURIComponent(s.u),12000)).then(h=>parse(h,s.u)),
+ s=>dly(9000).then(()=>txt('https://api.allorigins.win/raw?url='+encodeURIComponent(s.u),12000)).then(h=>parse(h,s.u))
 ];
 async function load(s){
  const need=r=>{if(!r||r.length<2)throw new Error('few');return r};
@@ -2147,10 +2109,7 @@ async function load(s){
 let S=[],st={},cur='',hcat='all',hi=0,busy=false;
 const list=()=>S.filter(s=>hcat==='all'||s.k===hcat);
 const sig=()=>JSON.stringify([sitesList().map(s=>s.u),hcat,isBn()]);
-const cardsHtml=x=>x.items.map(z=>`<a class="hk" href="${esc(z.h)}" target="_blank" rel="noopener noreferrer"><div class="hp">${z.i?`<img src="${esc(z.i)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.innerHTML='<div class=&quot;ph&quot;>🎬</div>'">`:'<div class="ph">🎬</div>'}</div><div class="ht">${esc(z.t)}</div></a>`).join('');
-function recentCards(){const all=[],seen=new Set();S.forEach(site=>{const x=st[site.key]||cache[site.key];(x&&x.items||[]).slice(0,8).forEach(z=>{const k=String(z.t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();if(!k||seen.has(k)||!z.h)return;seen.add(k);all.push({...z,source:site.n,stamp:(cache[site.key]||{}).ts||0})})});
- all.sort((a,b)=>b.stamp-a.stamp);return all.slice(0,24).map(z=>`<a class="hk" href="${esc(z.h)}" target="_blank" rel="noopener noreferrer"><div class="hp">${z.i?`<img src="${esc(z.i)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.innerHTML='<div class=&quot;ph&quot;>🎬</div>'">`:'<div class="ph">🎬</div>'}</div><div class="ht">${esc(z.t)}</div><div class="hsource">${esc(z.source)}</div></a>`).join('')}
-function paintRecent(){const el=$('#hrecentrow');if(!el)return;const h=recentCards();el.innerHTML=h||`<div class="hfail">${L('Recently added titles will appear here after the selected sites load.','নির্বাচিত সাইটগুলো লোড হলে নতুন কনটেন্ট এখানে দেখাবে।')}</div>`}
+const cardsHtml=x=>x.items.map(z=>`<a class="hk" href="${esc(z.h)}" target="_blank" rel="noopener noreferrer"><div class="hp">${z.i?`<img src="${esc(z.i)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<div class="ph">🎬</div>'}</div><div class="ht">${esc(z.t)}</div></a>`).join('');
 function paintRow(s){
  const el=whm.querySelector('[data-rk="'+CSS.escape(s.key)+'"]');if(!el)return;
  const x=st[s.key];let h;
@@ -2172,15 +2131,15 @@ function build(){
  S.forEach(s=>{if(!st[s.key]){const c=cache[s.key];st[s.key]={s:c?'ok':'load',items:c?c.items:[]}}});
  const cats=SECS.filter(([k])=>S.some(s=>s.k===k)),ls=list(),seenK=new Set();
  const rows=ls.filter(s=>!seenK.has(s.key)&&seenK.add(s.key)).map(s=>`<section class="hs"><div class="hsh"><span class="hlg" style="${s.i?`background-image:url('${esc(bgU(s.i))}')`:''}">${s.i?'':esc((s.n||'?')[0])}</span><b>${esc(s.n)}<small>${esc(s.sn)}</small></b><a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${L('Open','খুলুন')} ↗</a></div><div class="hrow" data-rk="${esc(s.key)}"></div></section>`).join('');
- whm.innerHTML=`<div class="hh"><h2>${L('Home','হোম')}</h2><span class="hu" id="hu"></span><button class="hr${busy?' b':''}" data-ha="refresh"><i>↻</i> ${L('Refresh','রিফ্রেশ')}</button></div><div id="hhero"></div><section class="hs hrecent"><div class="hsh"><b>${L('Recently Added','সম্প্রতি যোগ হয়েছে')}<small>${L('Latest from selected providers','নির্বাচিত সাইটের নতুন কনটেন্ট')}</small></b></div><div class="hrow" id="hrecentrow"></div></section>${cats.length>1?`<div class="hc"><button data-ha="cat" data-c="all" class="${hcat==='all'?'on':''}">${L('All','সব')}</button>${cats.map(([k,en,bnm])=>`<button data-ha="cat" data-c="${k}" class="${hcat===k?'on':''}">${isBn()?bnm:en}</button>`).join('')}</div>`:''}${rows||`<div class="he">${L('No focused sites available. Check your provider links.','নির্বাচিত সাইটগুলো পাওয়া যায়নি। প্রোভাইডার লিংক পরীক্ষা করুন।')}</div>`}`;
- ls.forEach(paintRow);paintRecent();hero();stamp()}
+ whm.innerHTML=`<div class="hh"><h2>${L('Home','হোম')}</h2><span class="hu" id="hu"></span><button class="hr${busy?' b':''}" data-ha="refresh"><i>↻</i> ${L('Refresh','রিফ্রেশ')}</button></div><div id="hhero"></div>${cats.length>1?`<div class="hc"><button data-ha="cat" data-c="all" class="${hcat==='all'?'on':''}">${L('All','সব')}</button>${cats.map(([k,en,bnm])=>`<button data-ha="cat" data-c="${k}" class="${hcat===k?'on':''}">${isBn()?bnm:en}</button>`).join('')}</div>`:''}${rows||`<div class="he">${L('No sites added yet. Add links in the other tabs and they will show up here.','এখনো কোনো সাইট যোগ করা হয়নি। অন্য ট্যাবে লিঙ্ক যোগ করলে এখানে দেখা যাবে।')}</div>`}`;
+ ls.forEach(paintRow);hero();stamp()}
 async function loadOne(s){
  const items=await load(s);
  if(items.length){cache[s.key]={ts:Date.now(),items:items.slice(0,24)};st[s.key]={s:'ok',items:cache[s.key].items};save()}
  else st[s.key]={s:'fail',items:(cache[s.key]||{}).items||[]};
- paintRow(s);paintRecent();hero();stamp();return items.length>0}
+ paintRow(s);hero();stamp();return items.length>0}
 async function refresh(force){
- if(busy)return;
+ if(busy||!SITE_ROWS)return;
  const seenK=new Set(),todo=S.filter(s=>!seenK.has(s.key)&&seenK.add(s.key)&&(force||!cache[s.key]||Date.now()-cache[s.key].ts>STALE));
  if(!todo.length)return;
  busy=true;const rb=$('.hr');if(rb)rb.classList.add('b');
@@ -2230,6 +2189,428 @@ whm.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG')retur
 setInterval(()=>{if(whm.hidden||document.hidden)return;if(cur!==sig()){build();refresh(false)}else{hi++;hero()}},5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!whm.hidden)refresh(false)});
 window.render();
+})();
+</script>
+<!-- WHAT IMDb Home add-on (additive). Home এর পুরোনো সাইট-সারি বন্ধ; এখানে IMDb সেকশন + এক-ক্লিক Watch। -->
+<style id="what-trending-css">
+/* পুরোনো সাইট-সারি/হিরো/চিপ লুকানো (ডাটা মোছা হয়নি, শুধু Home এ দেখানো বন্ধ) */
+#whm .hs,#whm .hc,#whm #hhero,#whm .he{display:none!important}
+#wtr{margin:6px 0 0}
+#wtr .tsub{color:var(--mu);font-size:12.5px;margin:0 0 6px}
+#wtr .ws{margin:20px 0 6px;content-visibility:auto;contain-intrinsic-size:auto 330px}
+#wtr .tth{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:10px}
+#wtr .tth h3{font-size:19px;flex:1 1 auto;min-width:0}
+#wtr .ttabs{display:flex;gap:8px}
+#wtr .ttabs button{padding:6px 13px;border-radius:99px;color:var(--mu);background:var(--sf);font-weight:700;font-size:13px;white-space:nowrap;transition:background-color .2s,color .2s}
+#wtr .ttabs button.on{background:var(--ac);color:#fff}
+#wtr .trow{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;overscroll-behavior-x:contain;padding-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#wtr .trow::-webkit-scrollbar{display:none}
+#wtr .trow.swap{animation:waFade .28s ease}
+#wtr .tk{flex:0 0 118px;scroll-snap-align:start;min-width:0;display:block;background:none;border:0;padding:0;margin:0;text-align:left;color:var(--tx);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;contain:layout paint}
+#wtr .tp{position:relative;aspect-ratio:2/3;border-radius:10px;overflow:hidden;display:grid;place-items:center;padding:8px;background:var(--sf);transition:transform .18s cubic-bezier(.22,1,.36,1)}
+#wtr .tk:active .tp{transform:scale(.96)}
+#wtr .tpt{position:relative;z-index:0;color:#fff;font-weight:800;font-size:13px;line-height:1.25;text-align:center;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+#wtr .tpi{position:absolute;inset:0;z-index:1;background-size:cover;background-position:center;background-repeat:no-repeat}
+#wtr .tr{position:absolute;z-index:2;left:6px;top:6px;background:rgba(0,0,0,.68);color:#ffd34d;font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;line-height:1.5}
+#wtr .ti{position:absolute;z-index:2;right:6px;top:6px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.68);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+#wtr .tn{font-size:12.5px;line-height:1.3;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#wtr .ty{font-size:11px;color:var(--mu);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wtr .tn.sk{height:12px;border-radius:6px;width:80%}
+#wtr .tempty{color:var(--mu);font-size:13px;padding:14px 2px}
+#wtr .tempty button{margin-left:8px;padding:5px 12px;border-radius:99px;background:var(--sf);color:var(--tx);font-weight:700}
+@media(min-width:700px){#wtr .tk{flex-basis:152px}}
+/* ---- Watch sheet ---- */
+#wtw{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center;animation:waFade .2s ease}
+#wtw[hidden]{display:none}
+#wtw.out{opacity:0;transition:opacity .18s ease}
+#wtw.out .wc{transform:translateY(30px);transition:transform .18s ease}
+#wtw .wc{position:relative;width:100%;max-width:560px;max-height:88vh;overflow:auto;background:var(--bg,#0b0b0d);color:var(--tx,#f4f4f5);border-radius:20px 20px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px));border:1px solid #8883;animation:wup .28s cubic-bezier(.22,1,.36,1)}
+@keyframes wup{from{transform:translateY(46px);opacity:0}to{transform:none;opacity:1}}
+@keyframes waFade{from{opacity:0}to{opacity:1}}
+@keyframes wspin{to{transform:rotate(360deg)}}
+#wtw .wx{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:50%;background:var(--sf);color:var(--tx);font-size:18px;padding:0}
+#wtw .wh{display:flex;gap:12px;align-items:center;margin-bottom:14px;padding-right:38px}
+#wtw .wp{width:54px;aspect-ratio:2/3;border-radius:8px;background:var(--sf) center/cover no-repeat;flex:none}
+#wtw .wh b{display:block;font-size:17px;line-height:1.25}
+#wtw .wh span{color:var(--mu);font-size:12.5px}
+#wtw .wgo{display:block;text-align:center;background:var(--ac);color:#fff;font-weight:800;font-size:17px;padding:15px;border-radius:14px;text-decoration:none}
+#wtw .wgo:active{transform:scale(.98)}
+#wtw .wk{color:var(--mu);font-size:12.5px;margin:8px 2px 0}
+#wtw .wm{color:var(--mu);font-size:12.5px;margin:4px 2px 12px;word-break:break-word}
+#wtw .wst{color:var(--mu);font-size:13px;margin:10px 2px;display:flex;gap:8px;align-items:center}
+#wtw .wst i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ac);border-top-color:transparent;animation:wspin .8s linear infinite;flex:none}
+#wtw .wl{font-size:12px;font-weight:800;color:var(--mu);letter-spacing:.05em;text-transform:uppercase;margin:14px 2px 0}
+#wtw .wr{display:flex;align-items:center;gap:10px;background:var(--sf);border-radius:12px;padding:9px 10px;margin-top:8px}
+#wtw .wr .lg{width:34px;height:34px;border-radius:8px;background:#222 center/cover no-repeat;flex:none;display:grid;place-items:center;font-weight:900}
+#wtw .wr div{flex:1;min-width:0}
+#wtw .wr b{font-size:13.5px;display:block}
+#wtw .wr span{font-size:11.5px;color:var(--mu);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wtw .wr a{color:#fff;background:#8883;padding:7px 12px;border-radius:99px;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
+#wtw .wf{width:100%;margin-top:14px;padding:11px;border-radius:12px;background:var(--sf);color:var(--mu);font-weight:700}
+#wtw .wcfg{display:block;margin:10px auto 0;background:none;color:var(--mu);font-size:11.5px;text-decoration:underline;padding:4px}
+/* ---- in-app stream player ---- */
+#wtp{position:fixed;inset:0;z-index:90;background:#000;display:grid;place-items:center;animation:waFade .2s ease}
+#wtp video{width:100%;max-height:100vh;background:#000}
+#wtp .wpx{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:2;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:20px;padding:0}
+#wtp .wpm{position:absolute;left:0;right:0;bottom:24px;text-align:center;color:#fff;font-size:13px;opacity:.85;pointer-events:none}
+</style>
+<script id="what-trending">
+/* ===== WHAT IMDb Home =====
+   • উপরে: 🆕 ২০২৬ সালের নতুন (মুভি · সিরিজ · অ্যানিমে ট্যাব), তারপর মুভি, ওয়েব সিরিজ, অ্যানিমে, হিন্দি ও সাউথ, IMDb টপ রেটেড
+   • পোস্টার/রেটিং: OMDb (IMDb) → না পেলে IMDb suggestion। পোস্টার না পাওয়া টাইটেল দেখানো হয় না (কখনো ফাঁকা কার্ড নেই)
+   • পোস্টারে ট্যাপ → Worker দিয়ে সব সাইটে খুঁজে সেরা মিল → Watch চাপলেই সরাসরি ভিডিও/প্লেয়ার লিংক
+   ★ লিস্ট এডিট করতে নিচের NEW_MV, MOVIES, SERIES ইত্যাদি লিস্টে ['নাম', সাল] বদলান। তৃতীয় মান 0 = সাল কড়াকড়ি না (নতুন সিজন) */
+(()=>{'use strict';
+const OMDB_DEFAULT='befede64';
+const whm=document.getElementById('whm');if(!whm)return;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isBn=()=>document.documentElement.lang==='bn';
+const L=(e,b)=>isBn()?b:e;
+const bgU=u=>String(u).replace(/[()'"\s]/g,c=>encodeURIComponent(c));
+/* অ্যাপের নিজস্ব গ্লোবাল function open(...) ব্রাউজারের window.open ঢেকে দিয়েছে, তাই আসল open ধরা হয় লুকানো iframe থেকে */
+let NO=null;
+function nopen(url,target){
+ try{if(!NO){const f=document.createElement('iframe');f.style.display='none';f.setAttribute('aria-hidden','true');document.body.appendChild(f);NO=f.contentWindow.open}
+  return NO.call(window,url,target||'_blank')}catch(_){return null}}
+try{if(!localStorage.getItem('what_omdb'))localStorage.setItem('what_omdb',OMDB_DEFAULT)}catch(_){}
+const okey=()=>{try{return localStorage.getItem('what_omdb')||OMDB_DEFAULT}catch(_){return OMDB_DEFAULT}};
+
+/* ---- WHAT direct-watch resolver (shared by the website and the optional Cloudflare Worker) ----
+   Given a movie page URL it finds, in this order:
+   1) a direct video stream (.m3u8 / .mp4)   → kind "stream"  (website plays it in its own player)
+   2) a video player embed (iframe)          → kind "embed"   (opens the player page directly)
+   3) the page's own "Watch / Play" link     → kind "watch"   (skips the extra Watch click)
+   4) nothing found                          → kind "page"    (the movie page itself)           */
+const X_BAD=/(^|\.)(youtube\.com|youtu\.be|facebook\.com|google\.[a-z.]+|doubleclick\.net|googlesyndication\.com|twitter\.com|x\.com|disqus\.com|recaptcha\.net|gstatic\.com|histats\.com|addthis\.com|instagram\.com|tiktok\.com|cloudflare\.com|wp\.com|gravatar\.com)$/i;
+const X_ADS=/about:blank|\bads?[._\/-]|banner|pixel|track|widget|comment|recaptcha|sharethis|popunder|adserver/i;
+const X_PLAYER=/embed|player|\/e\/|\/v\/|stream|iframe|play|vid|watch/i;
+function xAbs(u,base){try{return new URL(String(u).replace(/\\\//g,'/').replace(/&amp;/g,'&').replace(/\\u0026/g,'&').trim(),base).href}catch(_){return''}}
+function xHost(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(_){return''}}
+function extractWatch(html,base){
+ html=String(html||'');const o={streams:[],frames:[],links:[]},seen=new Set();
+ const add=(arr,u,max)=>{if(!u||seen.has(u)||!/^https?:/i.test(u)||arr.length>=max)return;seen.add(u);arr.push(u)};
+ const h2=html.replace(/\\\//g,'/').replace(/\\"/g,'"').replace(/\\u0026/g,'&').replace(/&amp;/g,'&');
+ let m;
+ /* 1) সরাসরি ভিডিও ফাইল: .m3u8 / .mp4 (স্ক্রিপ্ট, <source>, <video>, og:video সব জায়গায়) */
+ const rs=/https?:(?:\\?\/){2}(?:[^"'\s<>)\\]|\\\/)+?\.(?:m3u8|mp4)(?:\?(?:[^"'\s<>)\\]|\\\/)*)?/gi;
+ while((m=rs.exec(html)))add(o.streams,xAbs(m[0],base),5);
+ const rv=/<(?:source|video)\b[^>]*?\ssrc\s*=\s*["']([^"']+)["']/gi;
+ while((m=rv.exec(h2))){const u=xAbs(m[1],base);if(/\.(m3u8|mp4)(\?|$)/i.test(u))add(o.streams,u,5)}
+ /* 2) প্লেয়ার iframe (src / data-src / lazy) + div/li/button এর data-embed, data-url, data-link ইত্যাদি */
+ const fr=[];
+ const rf=/<iframe\b[^>]*?\s(?:data-src|data-lazy-src|data-litespeed-src|data-embed|src)\s*=\s*["']([^"']+)["']/gi;
+ while((m=rf.exec(h2)))fr.push(m[1]);
+ const rd=/\sdata-(?:embed|embed-url|player|player-url|iframe|video|video-url|link|url|src|stream)\s*=\s*["']((?:https?:)?\/\/[^"']+)["']/gi;
+ while((m=rd.exec(h2)))if(X_PLAYER.test(m[1])&&xHost(xAbs(m[1],base))!==xHost(base))fr.push(m[1]);
+ const cand=[];
+ fr.forEach(raw=>{const u=xAbs(raw,base);if(!u||X_BAD.test(xHost(u))||X_ADS.test(raw))return;
+  let s=0;if(X_PLAYER.test(u))s+=2;if(xHost(u)!==xHost(base))s+=1;cand.push([s,u])});
+ cand.sort((a,b)=>b[0]-a[0]);cand.forEach(x=>add(o.frames,x[1],5));
+ /* 3) পেজের নিজস্ব Watch / Play / Episode লিংক */
+ const ra=/<a\b([^>]*)>([\s\S]*?)<\/a>/gi,sc=[];
+ while((m=ra.exec(html))){
+  const at=m[1],hm=/href\s*=\s*["']([^"']+)["']/i.exec(at);if(!hm)continue;
+  const href=hm[1];if(/^(#|javascript:|mailto:|tel:)/i.test(href))continue;
+  const text=m[2].replace(/<[^>]*>/g,' ').replace(/&[a-z#0-9]+;/gi,' ').replace(/\s+/g,' ').trim();
+  const cls=((/class\s*=\s*["']([^"']*)["']/i.exec(at)||[])[1]||'');
+  const probe=text+' '+cls;
+  if(!/\b(watch|play|stream|player|server|episode|ep)\b|দেখ/i.test(probe)||/download|trailer|login|sign|subscribe|telegram|whatsapp|facebook|share|report/i.test(probe+' '+href))continue;
+  const u=xAbs(href,base);if(!u||!/^https?:/i.test(u))continue;
+  if(u.split('#')[0]===String(base).split('#')[0])continue;
+  let s=0;if(/^\W*(watch|play|stream)/i.test(text))s+=3;if(/\bwatch\b/i.test(text))s+=2;if(/\b(online|now|movie|full)\b/i.test(text))s+=1;
+  if(/\b(episode|ep)\W*0*1\b/i.test(text))s+=3;
+  if(xHost(u)===xHost(base))s+=2;
+  sc.push([s,u])}
+ sc.sort((a,b)=>b[0]-a[0]);sc.forEach(x=>add(o.links,x[1],4));
+ return o}
+async function resolveWatch(url,getHtml,depth,seen){
+ depth=depth||0;seen=seen||new Set();seen.add(url);
+ let html='';try{html=await getHtml(url)}catch(_){return depth?null:{url,kind:'page'}}
+ const x=extractWatch(html,url);
+ if(x.streams.length)return{url:x.streams[0],kind:'stream',ref:url};
+ if(x.frames.length)return{url:x.frames[0],kind:'embed'};
+ if(depth<3){
+  const n=depth===0?3:1;
+  for(const l of x.links.slice(0,n)){if(seen.has(l))continue;const r=await resolveWatch(l,getHtml,depth+1,seen);if(r&&r.kind!=='page'&&r.kind!=='watch')return r}
+  if(x.links[0])return{url:x.links[0],kind:'watch'}}
+ return{url,kind:'page'}}
+
+
+/* ---------- লিস্ট ---------- */
+const NEW_MV=[['Project Hail Mary',2026],['The Super Mario Galaxy Movie',2026],['Michael',2026],['The Devil Wears Prada 2',2026],['Toy Story 5',2026],['Supergirl',2026],['The Mandalorian & Grogu',2026],['Hoppers',2026],['28 Years Later: The Bone Temple',2026],['The Bride!',2026],['Mortal Kombat II',2026],['Disclosure Day',2026],['The Odyssey',2026],['Spider-Man: Brand New Day',2026],['Masters of the Universe',2026],['Wuthering Heights',2026],['Send Help',2026],['Dhurandhar: The Revenge',2026]];
+const NEW_TV=[['A Knight of the Seven Kingdoms',2026],['Lanterns',2026],['The Testaments',2026],['Star City',2026],['Wonder Man',2026],['Adults',2026],['Maximum Pleasure Guaranteed',2026],['Stuart Fails to Save the Universe',2026],['Spider-Noir',2026],['His & Hers',2026],['The Pitt',2025,0],['Industry',2020,0],['Euphoria',2019,0],['The Boys',2019,0],['Bridgerton',2020,0],['Daredevil: Born Again',2025,0]];
+const NEW_AN=[['Frieren: Beyond Journey\'s End',2023,0],['Jujutsu Kaisen',2020,0],['Hell\'s Paradise',2023,0],['JoJo\'s Bizarre Adventure: Steel Ball Run',2026],['Journal with Witch',2026],['Witch Hat Atelier',2026],['Kill Blue',2026],['Mao',2026],['Snowball Earth',2026],['You and I Are Polar Opposites',2026],['The Demon King\'s Daughter Is Too Kind!!',2026],['Daemons of the Shadow Realm',2026],['Nippon Sangoku',2026],['That Time I Got Reincarnated as a Slime',2018,0],['Dr. Stone',2019,0]];
+const MOVIES=[['Dune: Part Two',2024],['Oppenheimer',2023],['Inception',2010],['Interstellar',2014],['The Dark Knight',2008],['Deadpool & Wolverine',2024],['Inside Out 2',2024],['Joker',2019],['Spider-Man: Across the Spider-Verse',2023],['John Wick: Chapter 4',2023],['Top Gun: Maverick',2022],['Avengers: Endgame',2019],['Parasite',2019],['Mad Max: Fury Road',2015],['Avatar: The Way of Water',2022],['The Batman',2022],['Barbie',2023],['Gladiator II',2024]];
+const SERIES=[['Breaking Bad',2008],['Game of Thrones',2011],['Stranger Things',2016],['The Last of Us',2023],['Squid Game',2021],['Peaky Blinders',2013],['The Boys',2019],['Money Heist',2017],['Wednesday',2022],['Dark',2017],['Sherlock',2010],['The Witcher',2019],['House of the Dragon',2022],['Better Call Saul',2015],['Severance',2022],['Arcane',2021],['The Bear',2022],['Fallout',2024]];
+const ANIME=[['Attack on Titan',2013],['Demon Slayer: Kimetsu no Yaiba',2019],['Jujutsu Kaisen',2020],['One Piece',1999],['Naruto: Shippuden',2007],['Death Note',2006],['Fullmetal Alchemist: Brotherhood',2009],['Solo Leveling',2024],['Chainsaw Man',2022],['My Hero Academia',2016],['Hunter x Hunter',2011],['One Punch Man',2015],['Spy x Family',2022],['Dragon Ball Z',1989],['Frieren: Beyond Journey\'s End',2023],['Dandadan',2024],['Vinland Saga',2019],['Cyberpunk: Edgerunners',2022]];
+const HINDI=[['Dhurandhar',2025],['Pushpa 2: The Rule',2024],['KGF: Chapter 2',2022],['RRR',2022],['Jawan',2023],['Animal',2023],['Stree 2',2024],['Kalki 2898 AD',2024],['Baahubali 2: The Conclusion',2017],['Pathaan',2023],['3 Idiots',2009],['Dangal',2016],['Chhaava',2025],['Saiyaara',2025],['Kantara',2022],['Salaar: Part 1 - Ceasefire',2023]];
+const TOP=[['The Shawshank Redemption',1994],['The Godfather',1972],['The Dark Knight',2008],['12 Angry Men',1957],['Schindler\'s List',1993],['The Lord of the Rings: The Return of the King',2003],['Pulp Fiction',1994],['Fight Club',1999],['Forrest Gump',1994],['Inception',2010],['The Matrix',1999],['Goodfellas',1990],['Interstellar',2014],['Se7en',1995],['Spirited Away',2001],['Parasite',2019],['Gladiator',2000]];
+const SECS=[
+ {id:'new',ic:'🆕',t:['New in 2026','২০২৬ সালের নতুন'],tabs:['mv','tv','an'],strict:true,lists:{mv:NEW_MV,tv:NEW_TV,an:NEW_AN}},
+ {id:'mv',ic:'🎬',t:['Movies','মুভি'],type:'movie',lists:{_:MOVIES}},
+ {id:'tv',ic:'📺',t:['Web Series','ওয়েব সিরিজ'],type:'series',lists:{_:SERIES}},
+ {id:'an',ic:'🌸',t:['Anime','অ্যানিমে'],type:'series',lists:{_:ANIME}},
+ {id:'hi',ic:'🇮🇳',t:['Hindi & South','হিন্দি ও সাউথ'],type:'movie',lists:{_:HINDI}},
+ {id:'top',ic:'🏆',t:['IMDb Top Rated','IMDb টপ রেটেড'],type:'movie',lists:{_:TOP}}];
+const tabName=k=>k==='mv'?L('Movies','মুভি'):k==='tv'?L('Series','সিরিজ'):L('Anime','অ্যানিমে');
+const typeOf=(s,tab)=>s.type||(tab==='mv'?'movie':'series');
+const ctxOf=(s,tab)=>(s.id==='an'||tab==='an')?'an':'mv';
+
+/* ---------- ক্যাশ (OMDb এর দৈনিক লিমিট বাঁচাতে): পোস্টার ৭ দিন, না-পাওয়া ১ দিন ---------- */
+const CK='what_omdb_trend_v2',TTL=7*864e5;
+let C={};try{C=JSON.parse(localStorage.getItem(CK)||'{}')||{}}catch(_){C={}}
+C.i=C.i||{};
+let svT=0;const save=()=>{clearTimeout(svT);svT=setTimeout(()=>{try{localStorage.setItem(CK,JSON.stringify(C))}catch(_){}},400)};
+async function ft(url,ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms||8000);try{return await fetch(url,{signal:ac.signal})}finally{clearTimeout(tm)}}
+async function omdb(p){
+ const u=new URL('https://www.omdbapi.com/');
+ Object.entries(p).forEach(([k,v])=>u.searchParams.set(k,v));u.searchParams.set('apikey',okey());
+ const r=await ft(u.toString());if(!r.ok)throw new Error('http');
+ const j=await r.json();if(j.Response==='False')throw new Error(j.Error||'nf');return j}
+async function sug(t,y){
+ const c=t[0].toLowerCase().replace(/[^a-z0-9]/,'x');
+ const r=await ft('https://v3.sg.media-imdb.com/suggestion/'+c+'/'+encodeURIComponent(t)+'.json',7000);
+ const j=await r.json(),a=(j.d||[]).filter(z=>z.l&&z.i&&z.i.imageUrl);
+ const x=y?a.find(z=>z.y&&Math.abs(z.y-y)<=1):a[0];
+ return x?{i:x.i.imageUrl,id:x.id||''}:null}
+let act=0;const Q=[];
+function lim(fn){return new Promise((ok,no)=>{const run=()=>{act++;fn().then(ok,no).finally(()=>{act--;if(Q.length)Q.shift()()})};act<4?run():Q.push(run)})}
+async function resolve(type,t,y,strict){
+ const ck=type+'|'+t+'|'+y,c=C.i[ck];if(c&&Date.now()-c.ts<TTL)return c.d;
+ let d=null;
+ try{d=await omdb({t,y,type})}catch(_){if(!strict){try{d=await omdb({t,type})}catch(_){}}}
+ const na=v=>v&&v!=='N/A'?v:'';
+ const it={t:na(d&&d.Title)||t,y:String(na(d&&d.Year)||y||'').slice(0,4),id:na(d&&d.imdbID),p:na(d&&d.Poster).replace(/^http:/,'https:'),r:na(d&&d.imdbRating),g:na(d&&d.Genre).split(',')[0].trim()};
+ if(!it.p){try{const s=await sug(t,strict?y:0);if(s){it.p=s.i;it.id=it.id||s.id}}catch(_){}}
+ C.i[ck]={ts:it.p?Date.now():Date.now()-TTL+864e5,d:it};save();
+ return it}
+
+/* ---------- সেকশন UI ---------- */
+const ST={};SECS.forEach(s=>{ST[s.id]={tab:s.tabs?s.tabs[0]:'_',data:{},busy:{},raf:0}});
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
+function card(it,i){
+ if(!it)return '<div class="tk" data-i="'+i+'"><div class="tp sk"></div><div class="tn sk"></div></div>';
+ const h=hue(it.t);
+ return '<button type="button" class="tk" data-i="'+i+'" aria-label="'+esc(it.t)+'"><div class="tp" style="background:linear-gradient(160deg,hsl('+h+' 40% 24%),hsl('+((h+50)%360)+' 45% 11%))"><span class="tpt">'+esc(it.t)+'</span>'
+  +(it.p?'<i class="tpi" style="background-image:url(\''+esc(bgU(it.p))+'\')"></i>':'')
+  +(it.r?'<b class="tr">★ '+esc(it.r)+'</b>':'')
+  +'<span class="ti" role="link" data-imdb="'+esc(it.id||'')+'" data-t="'+esc(it.t)+'" title="IMDb">↗</span></div><div class="tn">'+esc(it.t)+'</div><div class="ty">'+esc([it.y,it.g].filter(Boolean).join(' · '))+'</div></button>'}
+function rowHtml(s){
+ const a=ST[s.id].data[ST[s.id].tab];
+ if(!a)return Array.from({length:8},(_,i)=>card(null,i)).join('');
+ const vis=a.map((it,i)=>it===false?'':card(it,i)).join('');
+ return vis||'<div class="tempty">'+L('Could not load titles right now.','এখন টাইটেল লোড করা যায়নি।')+'<button type="button" data-rt="'+s.id+'">'+L('Retry','আবার চেষ্টা')+'</button></div>'}
+function secHtml(s){
+ const tabs=s.tabs?'<div class="ttabs">'+s.tabs.map(k=>'<button type="button" data-tt="'+k+'" data-s="'+s.id+'" class="'+(ST[s.id].tab===k?'on':'')+'">'+esc(tabName(k))+'</button>').join('')+'</div>':'';
+ return '<section class="ws" data-s="'+s.id+'"><div class="tth"><h3>'+s.ic+' '+esc(L(s.t[0],s.t[1]))+'</h3>'+tabs+'</div><div class="trow">'+rowHtml(s)+'</div></section>'}
+function paintSec(id){
+ const s=SECS.find(x=>x.id===id),el=document.querySelector('#wtr .ws[data-s="'+id+'"]');if(!el)return;
+ el.querySelector('.trow').innerHTML=rowHtml(s);
+ el.querySelectorAll('[data-tt]').forEach(b=>b.classList.toggle('on',b.dataset.tt===ST[id].tab))}
+function sched(id){const st=ST[id];if(st.raf)return;st.raf=requestAnimationFrame(()=>{st.raf=0;paintSec(id);stamp()})}
+function stamp(){const hu=document.getElementById('hu');if(hu)hu.textContent=L('Updated ','আপডেট ')+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+async function loadTab(s,tab){
+ const st=ST[s.id];if(st.data[tab]||st.busy[tab])return;st.busy[tab]=1;
+ const list=s.lists[tab],type=typeOf(s,tab);
+ const arr=list.map(([t,y])=>{const c=C.i[type+'|'+t+'|'+y];return c&&Date.now()-c.ts<TTL?(c.d.p?c.d:false):null});
+ st.data[tab]=arr;paintSec(s.id);
+ await Promise.all(list.map(async([t,y,f],i)=>{
+  if(arr[i]!==null)return;
+  try{const it=await lim(()=>resolve(type,t,y,!!s.strict&&f!==0));arr[i]=it.p?it:false}catch(_){arr[i]=false}
+  sched(s.id)}));
+ st.busy[tab]=0;sched(s.id)}
+const loadSec=id=>{const s=SECS.find(x=>x.id===id);if(s)loadTab(s,ST[id].tab)};
+let io=null;
+function observe(){
+ const els=[...document.querySelectorAll('#wtr .ws')];
+ if(!('IntersectionObserver'in window)){els.forEach(e=>loadSec(e.dataset.s));return}
+ if(io)io.disconnect();
+ io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting&&!whm.hidden)loadSec(en.target.dataset.s)}),{rootMargin:'500px 0px'});
+ els.forEach(e=>io.observe(e))}
+function inject(){
+ if(whm.querySelector('#wtr'))return;
+ const anchor=whm.querySelector('#hhero')||whm.querySelector('.hh');if(!anchor)return;
+ const w=document.createElement('div');w.id='wtr';
+ w.innerHTML='<p class="tsub">'+L('Tap a poster: we find it on your sites and open the video directly.','পোস্টারে ট্যাপ করুন: আপনার সাইটগুলোতে খুঁজে সরাসরি ভিডিও খুলবে।')+'</p>'+SECS.map(secHtml).join('');
+ anchor.after(w);stamp();observe()}
+function reloadAll(){
+ Object.keys(C.i).forEach(k=>{if(!C.i[k].d||!C.i[k].d.p)delete C.i[k]});save();
+ SECS.forEach(s=>{ST[s.id].data={};ST[s.id].busy={};paintSec(s.id)});observe()}
+
+/* ================= এক-ক্লিক Watch ================= */
+const TK='what_find_tpl',AK='what_find_api',AD='https://what-checker.rakibador2008.workers.dev',RK='what_resolve_api';
+const WP='{o}/?s={q}',KW='{o}/search?keyword={q}',QQ='{o}/search?q={q}';
+const DEF={'animedekho.tv':WP,'animesalt.cx':WP,'movielinkbd.tv':QQ,'cinefreak.net':'{o}/fast-search/?q={q}','cinejoy.pk':WP,'hianime.dk':KW,'reanime.cz':KW,'anishows.org':KW};
+const PATS=[WP,QQ,KW,'{o}/search/{q}','{o}/search?query={q}'];
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(_){return''}};
+const origin=u=>{try{return new URL(u).origin}catch(_){return''}};
+const getT=()=>{try{return JSON.parse(localStorage.getItem(TK)||'{}')||{}}catch(_){return{}}};
+const setT=o=>{try{localStorage.setItem(TK,JSON.stringify(o))}catch(_){}};
+const tpl=u=>getT()[host(u)]||DEF[host(u)]||QQ;
+const fill=(t,u,q)=>t.replace('{o}',origin(u)).replace(/\{q\}/g,encodeURIComponent(q));
+const cands=(u,q)=>{const f=tpl(u);return [f].concat(PATS.filter(p=>p!==f)).slice(0,4).map(t=>fill(t,u,q))};
+const learn=(u,q,v)=>{try{const h=host(u),o=getT(),k=encodeURIComponent(q);if(!v||o[h]||!v.includes(k)||!v.startsWith(origin(u)))return;o[h]=v.replace(origin(u),'{o}').replace(k,'{q}');setT(o)}catch(_){}};
+const api=()=>{try{return(localStorage.getItem(AK)||AD).trim()}catch(_){return AD}};
+const rapi=()=>{try{return(localStorage.getItem(RK)||'').trim()}catch(_){return''}};
+const dirData=()=>{let d=null;try{d=window.__wcDir&&window.__wcDir()}catch(_){}
+ if(!d||!d.s){try{d=JSON.parse(document.getElementById('what-dir-embed').textContent).dir}catch(_){d=null}}
+ return d&&d.s?d:{s:{}}};
+function siteList(ctx){
+ const order=ctx==='an'?['an','hda','mv','hdm']:['mv','hdm','an','hda'],d=dirData(),seen=new Set(),out=[];
+ order.forEach(k=>(d.s[k]||[]).forEach(r=>{if(!r||!/^https?:\/\//i.test(r.u||''))return;const h=host(r.u);if(seen.has(h))return;seen.add(h);out.push({n:r.n||h,u:r.u,i:r.i||'',h})}));
+ return out}
+const nz=t=>String(t||'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim();
+const NUM={one:'1',two:'2',three:'3',four:'4',five:'5',six:'6',seven:'7',eight:'8',nine:'9',ten:'10'};
+const STOP=new Set('the a an of and movie film full watch online free download hd hindi dubbed dual audio web dl bluray webrip season series episode eng sub subbed dub in part'.split(' '));
+const toks=s=>nz(s).split(' ').map(w=>NUM[w]||w).filter(w=>w&&!STOP.has(w)&&!/^(19|20)\d\d$/.test(w)&&!/^\d{3,4}p$/.test(w));
+function score(q,y,t){const a=toks(q),b=toks(t);if(!a.length||!b.length)return 0;const bs=new Set(b),ratio=a.filter(w=>bs.has(w)).length/a.length;if(ratio<.6)return 0;
+ let s=ratio-Math.min(.4,Math.max(0,b.length-a.length)*.08);if(y&&nz(t).includes(String(y)))s+=.3;return s}
+const GOOD=1;let QR=0,curIt=null,curSt=null;
+
+/* ডাইরেক্ট লিংক বের করা: Worker থাকলে Worker, না হলে CORS প্রক্সি দিয়ে পেজ পড়ে */
+const prox=[u=>u,u=>'https://corsproxy.io/?url='+encodeURIComponent(u),u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u)];
+function getHtml(u){return Promise.any(prox.map((f,i)=>new Promise((ok,no)=>setTimeout(()=>{ft(f(u),8000).then(r=>r.ok?r.text():Promise.reject(new Error('h'))).then(ok,no)},i*600))))}
+const RC=new Map();
+function getRes(u){
+ let r=RC.get(u);if(r)return r.p;
+ r={done:false,res:null};const wk=rapi();
+ const job=(wk?ft(wk+(wk.includes('?')?'&':'?')+'u='+encodeURIComponent(u),14000).then(x=>x.json()).then(j=>{if(!j||!j.url)throw 0;return j}):Promise.reject(0)).catch(()=>resolveWatch(u,getHtml));
+ r.p=Promise.race([job,new Promise(ok=>setTimeout(()=>ok({url:u,kind:'page'}),14000))]).then(x=>{r.done=true;r.res=x&&x.url?x:{url:u,kind:'page'};const e=document.getElementById('wtw');if(curIt&&curSt&&e&&!e.hidden)paintSheet(curIt,curSt);return r.res});
+ RC.set(u,r);return r.p}
+const kindLabel=u=>{const r=RC.get(u);if(!r)return'';if(!r.done)return '<span>⚡ '+L('Finding the direct video link…','সরাসরি ভিডিও লিংক খোঁজা হচ্ছে…')+'</span>';
+ const k=r.res.kind;return '⚡ '+(k==='stream'?L('Plays right here, no extra Watch click','এখানেই চলবে, আলাদা Watch ক্লিক লাগবে না'):k==='embed'?L('Opens the video player directly','সরাসরি ভিডিও প্লেয়ার খুলবে'):k==='watch'?L('Opens the site\'s watch page directly','সাইটের Watch পেজ সরাসরি খুলবে'):L('Opens the movie page (direct link not found)','মুভির পেজ খুলবে (সরাসরি লিংক পাওয়া যায়নি)'))};
+function go(url,w){if(w&&!w.closed){try{w.location.replace(url);return}catch(_){}}const x=nopen(url,'_blank');if(x){try{x.opener=null}catch(_){}}else location.href=url}
+function loaderPage(title,poster){
+ const bg=poster?"background-image:url('"+String(poster).replace(/[()'"\s]/g,c=>encodeURIComponent(c))+"')":'';
+ return '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0b0d"><title>'+esc(title)+'</title><style>*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:#0b0b0d;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}.bg{position:fixed;inset:-30px;'+bg+';background-size:cover;background-position:center;filter:blur(28px) brightness(.35);transform:scale(1.1)}.w{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}.p{width:120px;aspect-ratio:2/3;border-radius:12px;'+bg+';background-size:cover;background-position:center;background-color:#1b1b20;box-shadow:0 14px 40px rgba(0,0,0,.6)}h1{font-size:19px;margin:0;font-weight:700;max-width:80vw}.s{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;animation:r .8s linear infinite}p.t{margin:0;font-size:13.5px;opacity:.75}@keyframes r{to{transform:rotate(360deg)}}</style><div class="bg"></div><div class="w">'+(poster?'<div class="p"></div>':'')+'<h1>'+esc(title)+'</h1><div class="s"></div><p class="t">'+L('Finding the best video…','সেরা ভিডিও খোঁজা হচ্ছে…')+'</p></div>'}
+async function watch(u,title){
+ const r=RC.get(u);let w=null;
+ /* রেজল্ভ আগেই হয়ে গেলে সঙ্গে সঙ্গে খোলে; না হলে সুন্দর লোডিং পেজ দেখিয়ে অপেক্ষা (খালি about:blank নয়) */
+ if(!r||!r.done){w=nopen('about:blank','_blank');if(w){try{w.opener=null;w.document.open();w.document.write(loaderPage(title,curIt&&curIt.p));w.document.close()}catch(_){}}}
+ const res=await getRes(u);
+ if(res.kind==='stream'){if(w){try{w.close()}catch(_){}}playStream(res,title,u)}else go(res.url,w)}
+function playStream(res,title,fallback){
+ const e=document.createElement('div');e.id='wtp';
+ e.innerHTML='<button type="button" class="wpx" aria-label="Close">×</button><video controls playsinline autoplay></video><div class="wpm">'+esc(title||'')+' · '+L('Loading…','লোড হচ্ছে…')+'</div>';
+ document.body.appendChild(e);document.documentElement.style.overflow='hidden';
+ try{history.pushState({wtp:1},'',location.href)}catch(_){}
+ const v=e.querySelector('video'),msg=e.querySelector('.wpm');let done=0,hls=null,tm=0;
+ const close=pop=>{if(done)return;done=1;clearTimeout(tm);try{v.pause()}catch(_){}if(hls)try{hls.destroy()}catch(_){}e.remove();document.documentElement.style.overflow='';removeEventListener('popstate',onpop);if(!pop&&history.state&&history.state.wtp)history.back()};
+ const onpop=()=>close(true);addEventListener('popstate',onpop);
+ const fail=()=>{close();go(fallback)};
+ e.querySelector('.wpx').onclick=()=>close();
+ v.addEventListener('playing',()=>{clearTimeout(tm);msg.remove()});
+ v.addEventListener('error',fail);
+ tm=setTimeout(fail,12000);
+ if(/\.m3u8/i.test(res.url)){
+  if(window.Hls&&Hls.isSupported()){hls=new Hls();hls.loadSource(res.url);hls.attachMedia(v);hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)fail()})}
+  else if(v.canPlayType('application/vnd.apple.mpegurl'))v.src=res.url;else{fail();return}}
+ else v.src=res.url;
+ const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}
+
+/* ---------- Watch শিট ---------- */
+function sheet(){let e=document.getElementById('wtw');if(e)return e;
+ e=document.createElement('div');e.id='wtw';e.hidden=true;document.body.appendChild(e);
+ e.addEventListener('click',ev=>{
+  const g=ev.target.closest('[data-w="go"]');if(g){ev.preventDefault();watch(g.dataset.u,g.dataset.t);return}
+  if(ev.target.closest('[data-w="cfg"]')){const v=prompt(L('Optional: paste your resolver Worker URL (makes direct play more reliable). Leave empty to use the built-in method.','ঐচ্ছিক: আপনার resolver Worker URL দিন (সরাসরি প্লে আরও নির্ভরযোগ্য হয়)। ফাঁকা রাখলে বিল্ট-ইন পদ্ধতি চলবে।'),rapi());if(v!==null){try{localStorage.setItem(RK,v.trim())}catch(_){}RC.clear()}return}
+  if(ev.target.closest('[data-w="full"]')){const t=e.dataset.t;closeSheet();findTitle(t);return}
+  if(ev.target===e||ev.target.closest('[data-w="x"]'))closeSheet()});
+ addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!e.hidden)closeSheet()});
+ addEventListener('popstate',()=>{if(!e.hidden&&!(history.state&&history.state.wtw))closeSheet(true)});
+ return e}
+function closeSheet(pop){const e=sheet();if(e.hidden)return;QR++;e.classList.add('out');setTimeout(()=>{e.hidden=true;e.classList.remove('out');document.documentElement.style.overflow=''},180);if(!pop&&history.state&&history.state.wtw)history.back()}
+function openSheet(){const e=sheet();if(!e.hidden)return e;e.hidden=false;document.documentElement.style.overflow='hidden';try{history.pushState({wtw:1},'',location.href)}catch(_){}return e}
+function findTitle(t){
+ const fab=document.getElementById('wf-fab'),qi=document.getElementById('wf-q'),gb=document.querySelector('#wf [data-c="go"]');
+ if(!fab||!qi||!gb){nopen('https://www.google.com/search?q='+encodeURIComponent(t+' watch online'));return}
+ fab.click();if(document.getElementById('lc'))return;
+ qi.value=t;gb.click();setTimeout(()=>qi.blur(),150)}
+function paintSheet(it,st){
+ const e=sheet(),top=st.found[0],rest=st.found.slice(1,6),searching=!st.fin&&!(top&&top.b.sc>=GOOD);
+ const logo=s=>'<div class="lg" style="'+(s.i?"background-image:url('"+esc(bgU(s.i))+"')":'')+'">'+(s.i?'':esc((s.n||'?')[0]))+'</div>';
+ let h='<div class="wc"><button type="button" class="wx" data-w="x" aria-label="Close">×</button><div class="wh"><div class="wp" style="'+(it.p?"background-image:url('"+esc(bgU(it.p))+"')":'')+'"></div><div><b>'+esc(it.t)+'</b><span>'+esc([it.y,it.r?'★ '+it.r:''].filter(Boolean).join(' · '))+'</span></div></div>';
+ if(top){
+  h+='<a class="wgo" data-w="go" data-u="'+esc(top.b.h)+'" data-t="'+esc(it.t)+'" href="'+esc(top.b.h)+'" target="_blank" rel="noopener noreferrer">▶ '+L('Watch on ','দেখুন: ')+esc(top.s.n)+'</a><div class="wk">'+kindLabel(top.b.h)+'</div><div class="wm">'+(top.b.sc>=.8?L('Best match','সেরা মিল'):L('Possible match — check the title','সম্ভাব্য মিল — টাইটেল দেখে নিন'))+': '+esc(top.b.t)+' · '+esc(top.s.h)+'</div>'}
+ if(searching)h+='<div class="wst"><i></i>'+L('Checking your sites… ','আপনার সাইটগুলো চেক হচ্ছে… ')+st.done+'/'+st.total+'</div>';
+ else if(!top)h+='<div class="wst">'+L('Not found on your sites yet. Try the full search below.','আপনার সাইটগুলোতে এখনো পাওয়া যায়নি। নিচের ফুল সার্চ চেষ্টা করুন।')+'</div>';
+ if(rest.length)h+='<div class="wl">'+L('Also available on','আরও যেখানে আছে')+'</div>'+rest.map(f=>'<div class="wr">'+logo(f.s)+'<div><b>'+esc(f.s.n)+'</b><span>'+esc(f.b.t)+'</span></div><a data-w="go" data-u="'+esc(f.b.h)+'" data-t="'+esc(it.t)+'" href="'+esc(f.b.h)+'" target="_blank" rel="noopener noreferrer">'+L('Watch','দেখুন')+' ↗</a></div>').join('');
+ h+='<button type="button" class="wf" data-w="full">🔎 '+L('Open full search','ফুল সার্চ খুলুন')+'</button><button type="button" class="wcfg" data-w="cfg">⚙ '+L('Direct-play Worker (optional)','ডাইরেক্ট-প্লে Worker (ঐচ্ছিক)')+'</button></div>';
+ const sc=e.querySelector('.wc'),y=sc?sc.scrollTop:0;e.innerHTML=h;const n=e.querySelector('.wc');if(n&&y){n.style.animation='none';n.scrollTop=y}
+ if(top&&!RC.has(top.b.h))getRes(top.b.h);if(rest[0]&&!RC.has(rest[0].b.h))getRes(rest[0].b.h)}
+async function quickWatch(it,ctx){
+ const q=it.t,y=it.y,e=openSheet(),my=++QR;e.dataset.t=q;
+ const st={done:0,total:0,found:[],fin:false};curIt=it;curSt=st;
+ const ck=q+'|'+y+'|'+ctx,c=QC.get(ck);
+ if(c&&Date.now()-c.ts<18e5){st.found=c.found;st.fin=true;paintSheet(it,st);return}
+ const all=siteList(ctx);st.total=all.length;
+ if(!all.length||!api()){st.fin=true;paintSheet(it,st);return}
+ paintSheet(it,st);
+ const chunks=[];for(let i=0;i<all.length;i+=4)chunks.push(all.slice(i,i+4));
+ let idx=0,stop=false;
+ const worker=async()=>{while(idx<chunks.length&&!stop){if(my!==QR)return;const ch=chunks[idx++];
+  try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),25000);
+   const r=await fetch(api(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q,sites:ch.map(s=>({n:s.n,u:s.u,s:cands(s.u,q)}))}),signal:ac.signal});
+   clearTimeout(tm);const j=await r.json();if(my!==QR)return;
+   (j.results||[]).forEach(x=>{const s=ch.find(z=>z.u===x.u);if(!s||!x.hits||!x.hits.length)return;learn(s.u,q,x.v);
+    let best=null;x.hits.forEach(hh=>{if(!hh||!/^https?:/i.test(hh.h||''))return;const sc=score(q,y,hh.t)+(hh.i?.05:0);if(sc>=.7&&(!best||sc>best.sc))best={h:hh.h,t:String(hh.t||''),i:hh.i||'',sc}});
+    if(best)st.found.push({s,b:best})})}catch(_){}
+  st.done+=ch.length;st.found.sort((a,b)=>b.b.sc-a.b.sc);
+  if(st.found[0]&&st.found[0].b.sc>=GOOD)stop=true;
+  if(my===QR)paintSheet(it,st)}};
+ await Promise.all([worker(),worker(),worker()]);
+ if(my!==QR)return;
+ st.fin=true;st.found.sort((a,b)=>b.b.sc-a.b.sc);
+ if(st.found.length)QC.set(ck,{ts:Date.now(),found:st.found});
+ paintSheet(it,st)}
+const QC=new Map();
+
+/* ---------- ইভেন্ট ---------- */
+whm.addEventListener('click',e=>{
+ const rf=e.target.closest('[data-ha="refresh"]');if(rf){reloadAll();return}
+ if(!e.target.closest('#wtr'))return;
+ const rt=e.target.closest('[data-rt]');if(rt){const s=SECS.find(x=>x.id===rt.dataset.rt);const st=ST[s.id];Object.keys(C.i).forEach(k=>{if(!C.i[k].d.p)delete C.i[k]});st.data={};st.busy={};paintSec(s.id);loadSec(s.id);return}
+ const tb=e.target.closest('[data-tt]');
+ if(tb){const s=SECS.find(x=>x.id===tb.dataset.s);ST[s.id].tab=tb.dataset.tt;paintSec(s.id);const row=tb.closest('.ws').querySelector('.trow');row.classList.remove('swap');void row.offsetWidth;row.classList.add('swap');row.scrollLeft=0;loadSec(s.id);return}
+ const ti=e.target.closest('[data-imdb]');
+ if(ti){e.preventDefault();e.stopPropagation();const id=ti.dataset.imdb;nopen(id?'https://www.imdb.com/title/'+id+'/':'https://www.imdb.com/find/?q='+encodeURIComponent(ti.dataset.t||''));return}
+ const k=e.target.closest('.tk[data-i]');
+ if(k){const ws=k.closest('.ws'),s=SECS.find(x=>x.id===ws.dataset.s),st=ST[s.id],it=(st.data[st.tab]||[])[+k.dataset.i];if(it&&it.t)quickWatch(it,ctxOf(s,st.tab))}});
+/* Home বারবার rebuild হয় (ভাষা বদলালে) — সেকশন মুছে গেলে আবার বসাই */
+new MutationObserver(()=>{if(!whm.querySelector('#wtr'))inject()}).observe(whm,{childList:true});
+inject();
+})();
+</script>
+<style id="what-smooth-css">
+/* ===== স্মুথ ট্রানজিশন: ঢোকা / পেজ বদল / বের হওয়া — শুধু opacity+transform (GPU), ব্যাকগ্রাউন্ড 3D যেমন ছিল তেমনই ===== */
+@keyframes waUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.wa-in>*{animation:waUp .42s cubic-bezier(.22,1,.36,1) both}
+.wa-in>*:nth-child(2){animation-delay:.04s}.wa-in>*:nth-child(3){animation-delay:.08s}.wa-in>*:nth-child(4){animation-delay:.12s}.wa-in>*:nth-child(5){animation-delay:.16s}.wa-in>*:nth-child(n+6){animation-delay:.2s}
+@keyframes waBody{from{opacity:0}to{opacity:1}}
+body{animation:waBody .5s ease both}
+html.wa-out body{opacity:0;transition:opacity .16s ease}
+html.wa-out canvas{visibility:hidden}
+#nav button,#bn button,.hh button,#wtr button{transition-property:transform,background-color,color,opacity;transition-duration:.18s}
+#nav button:active,#bn button:active{transform:scale(.95)}
+html{-webkit-tap-highlight-color:transparent}
+@media(prefers-reduced-motion:reduce){.wa-in>*{animation:none}body{animation:none}}
+</style>
+<script id="what-smooth">
+(()=>{'use strict';
+const H=document.documentElement;
+const vis=()=>['whm','lhm','main'].map(i=>document.getElementById(i)).find(e=>e&&!e.hidden&&e.offsetParent!==null);
+let t=0;
+function replay(){const e=vis();if(!e)return;e.classList.remove('wa-in');void e.offsetWidth;e.classList.add('wa-in');clearTimeout(t);t=setTimeout(()=>e.classList.remove('wa-in'),900)}
+/* ঢোকার সময়: ধীরে ফেড-ইন + কনটেন্ট স্লাইড */
+const boot=()=>requestAnimationFrame(replay);
+document.readyState==='complete'?boot():addEventListener('load',boot,{once:true});
+/* নেভিগেশন/ডিটেইল/ব্যাক চাপলে স্মুথ ট্রানজিশন */
+document.addEventListener('click',ev=>{if(ev.target.closest('#nav button,#bn button,[data-v],[data-xs],.back'))setTimeout(replay,90)},true);
+addEventListener('popstate',()=>setTimeout(replay,50));
+/* বের হওয়ার সময়: দ্রুত ফেড-আউট + ভারী ক্যানভাস লুকিয়ে GPU হালকা করা (ব্যাক চাপলে আটকানো কমায়) */
+addEventListener('pagehide',()=>H.classList.add('wa-out'));
+addEventListener('pageshow',ev=>{H.classList.remove('wa-out');if(ev.persisted)replay()});
 })();
 </script>
 </body></html>
