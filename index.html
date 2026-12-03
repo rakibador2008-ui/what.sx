@@ -2613,4 +2613,15 @@ addEventListener('pagehide',()=>H.classList.add('wa-out'));
 addEventListener('pageshow',ev=>{H.classList.remove('wa-out');if(ev.persisted)replay()});
 })();
 </script>
+<style id="what-lighter-css">
+/* ===== হালকা ইন্টারফেস: সৌরজগতের ব্যাকগ্রাউন্ড বেশি দেখা যাবে ===== */
+.lr:not(.e){background:color-mix(in srgb,var(--sf) 56%,transparent)!important;border-color:rgba(255,255,255,.10)!important}
+.lr:not(.e):hover{background:color-mix(in srgb,var(--sf) 68%,transparent)!important}
+.hero2{background-color:color-mix(in srgb,var(--sf) 48%,transparent)!important}
+header{background:color-mix(in srgb,var(--bg) 58%,transparent)!important}
+#bn{background:color-mix(in srgb,var(--bg) 68%,transparent)!important}
+html[data-bgt="solar"] body{background:radial-gradient(900px 460px at 50% -140px,rgba(255,138,31,.14),transparent 70%),radial-gradient(560px 420px at 105% 45%,rgba(80,120,255,.08),transparent 70%),var(--bg)}
+/* ↑ বাটন Find movie বাটনের উপরে উঠে গেল, দুটোই এখন ক্লিক করা যাবে */
+@media(max-width:899px){#top2{bottom:calc(142px + env(safe-area-inset-bottom,0px))!important;right:18px!important;z-index:46!important}}
+</style>
 </body></html>
